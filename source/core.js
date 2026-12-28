@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id), $$ = (s,r=document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-let BASE = "https://example.com/", SHOW = "yourdomain/", PUB = null; /* PUB: the published card, on its own page */
+let BASE = "https://tadaa.mubasil.me/", SHOW = "tadaa.mubasil.me/", PUB = null; /* PUB: the published card, on its own page */
 const NOW = new Date(+document.body.dataset.on || Date.now());
 const ic = p => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 /* ---------- the designs ----------

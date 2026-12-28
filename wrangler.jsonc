@@ -10,8 +10,8 @@
   "d1_databases": [{ "binding": "DB" }],
 
   "vars": {
-    // Your own address, for example "https://yourdomain.com". QR codes use it.
-    "SITE_URL": "",
+    // Your own address. QR codes use it.
+    "SITE_URL": "https://tadaa.mubasil.me",
     // From Firebase: Project settings > General. Both are safe to be public.
     "FIREBASE_PROJECT_ID": "tadaa-8dfd2",
     "FIREBASE_API_KEY": "AIzaSyCkJlpUU80L4YiwTL76IR74I7ZFQPBn2dM"

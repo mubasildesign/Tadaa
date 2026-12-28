@@ -129,7 +129,7 @@ const DEFS = `<defs><g id="rg"><circle cx="66" cy="176" r="128" fill="var(--red)
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const html = (body, status = 200, extra = {}) => new Response(body, { status, headers: { "content-type": "text/html;charset=utf-8", "content-security-policy": CSP, "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin", ...extra } });
-const head = (title, bg) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="${bg}"><link rel="icon" href="/a/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/a/icon.png">`;
+const head = (title, bg) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="${bg}"><link rel="icon" href="/a/icon.svg?v=3" type="image/svg+xml"><link rel="apple-touch-icon" href="/a/icon.png?v=3">`;
 function card(r, site, qr) {
   const d = r.card, desc = d.title || "All my links on one card", data = JSON.stringify({ card: d, site }).replace(/</g, "\\u003c");
   const plain = d.links.map(l => `<p><a href="${esc(l.href)}">${esc(l.label || l.k)}</a></p>`).join("");

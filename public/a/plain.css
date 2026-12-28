@@ -5,3 +5,4 @@ h1,h2{font-family:Bricolage Grotesque,Geist,sans-serif;letter-spacing:-.035em;li
 main{max-width:640px;margin:0 auto;padding:44px 22px 70px}p,ul{margin-top:12px}ul{padding-left:20px}a{color:#66023c}
 .mid{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-block:22px}
 .b{display:inline-flex;align-items:center;min-height:54px;padding:0 24px;border-radius:14px;background:#66023c;color:#fff;font-weight:600;text-decoration:none;margin-top:24px}
+.up{color:#5b606b;font-size:15px}li+li{margin-top:8px}

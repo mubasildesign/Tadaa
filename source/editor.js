@@ -2,13 +2,12 @@ let show = -1; /* on the start page: which person is on display */
 function render() { const demo = show >= 0, W = demo ? WHO[show % WHO.length] : 0, t = demo ? idx(W.best[Math.floor(show/WHO.length) % W.best.length]) : S.tpl, D = demo ? W.ex : view();
   let c; for (const id of ["card","qr"]) { const e = $(id); c = paint(e, t, demo ? 0 : S.cols[t]||0); e.dataset.n = D.name; } $("phone").style.background = c[2];
   draw("card", cardHTML(D,t)); draw("qr", qrHTML(D,t) + `<!--${c[0]}${addr()}-->`); drawQR(TPL[t].n,c); fit();
-  roleBtn(demo ? W : 0); $("same").hidden = !telOk(S.phone) || S.wa === S.phone; if ($("demoaddr")) $("demoaddr").textContent = addr().replace("https://",""); }
+  $("same").hidden = !telOk(S.phone) || S.wa === S.phone; if ($("demoaddr")) $("demoaddr").textContent = addr().replace("https://",""); }
 
 /* ---------- form ---------- */
 $$("[data-g]").forEach(e => e.innerHTML = G[e.dataset.g]);
 const chev = ic('<path d="M6 9l6 6 6-6"/>').replace('class="i"','class="i chev"'), roleIc = k => ic(RI[k]);
 $("tpl").innerHTML = TPL.map((T,i) => `<button type="button" id="t${i}"><span class="th" aria-hidden="true"><span class="clip"><span class="scr" style="display:block"></span></span><span class="tick">${ic('<path d="M5 12.5 10 17.5 19.5 7"/>')}</span></span>${T.name}</button>`).join("");
-const roleBtn = W => { const w = W || whoOf(S.who); if (w) $("rs").innerHTML = roleIc(w.k) + w.label.toLowerCase() + chev; };
 /* one pop-up list, used for "what do you do" and for adding links */
 const sheet = (title, items, now, pick) => { $("sht").textContent = title; $("shg").innerHTML = items.map(([k,icon,l]) => `<button type="button" data-v="${k}" aria-pressed="${k === now}"><span>${icon}</span>${l}</button>`).join(""); $("shg").onclick = e => { const b = e.target.closest("button"); if (!b) return; $("sheet").close(); pick(b.dataset.v); }; $("sheet").showModal(); $("sheet").scrollTop = 0; };
 $("shx").onclick = () => $("sheet").close(); $("sheet").onclick = e => { if (e.target === $("sheet")) $("sheet").close(); };
@@ -21,7 +20,6 @@ $("who").onclick = e => { const b = e.target.closest("button"); if (!b) return; 
 const setWho = k => { S.who = k; const w = whoOf(k), kept = S.links.filter(l => l.v.trim()); S.links = [...w.links.map(k => kept.find(l => l.k === k) || {k,v:""}), ...kept.filter(l => !w.links.includes(l.k))]; mode = "best"; if (!S.picked) S.tpl = idx(w.best[0]); };
 const roles = WHO.map(w => [w.k, ic(RI[w.k]), w.label]);
 $("pw").onclick = () => sheet("What do you do?", roles, S.who, k => { setWho(k); sync(); });
-$("rs").onclick = () => { clearInterval(spin); sheet("What do you do?", roles, WHO[Math.max(show,0) % WHO.length].k, k => { setWho(k); sync(); show = WHO.findIndex(w => w.k === k); render(); }); };
 let exFor = "";
 const persona = () => { const w = whoOf(S.who), x = exNow(); $("pw").innerHTML = `<span class="rb2"><span>What you do</span><b${w ? "" : ' style="opacity:.32;font-weight:400"'}>${w ? w.label : "Choose"}</b></span>${chev}`; $("f-name").placeholder = x.name; $("f-title").placeholder = x.title; $("f-ftitle").placeholder = x.ftitle; filter(); const k = x.name + S.photo.length; if (exFor !== k) { exFor = k; thumbDraw(); } };
 const thumbs = () => { const th = $$("#tpl>button:not([hidden]) .th")[0]; if (th?.offsetWidth) $("tpl").style.setProperty("--k", th.offsetWidth/390);  $$("#tpl .scr").forEach(fitScr); cut($("tpl")); };
@@ -76,9 +74,10 @@ let side = "card", step = "you"; const STEPS = ["you","links","design","share"];
 /* on a phone the design and share steps keep a scaled, live card on screen; Preview opens it full size */
 const go = v => { if (v === "start" && A?.user()) v = "home"; if (v === "edit" || v === "back") v = step; if (v === "preview" && innerWidth >= 900) v = step; const was = document.body.dataset.view; if (STEPS.includes(v)) { step = v; side = v === "share" ? "qr" : "card"; } if (["start","home","account"].includes(v)) side = "card";
   document.body.dataset.view = v; $$("[data-step]").forEach(e => e.hidden = e.dataset.step !== step);
-  const sh = v === "start" ? Math.max(290, innerHeight - $("start").offsetHeight - 282) : v === "share" ? Math.max(250, innerHeight - 440) : Math.max(230, innerHeight*.4), zc = Math.min(1,(innerWidth - 56)/408), z = v === "start" ? (sh/zc <= 640 ? zc : Math.min(zc,(sh - 44)/738)) : (sh - 24)/738; $("stage").style.cssText = `--sh:${sh}px;--z:${z}`;
+  if (v === "start") { $("fresh").hidden = started; $("cont").hidden = !started; }
+  const sh = v === "start" ? Math.max(330, Math.min(520, innerHeight - 400)) : v === "share" ? Math.max(250, innerHeight - 440) : Math.max(230, innerHeight*.4), zc = Math.min(1,(innerWidth - 56)/408), z = v === "start" ? zc*.86 : (sh - 24)/738; $("stage").style.cssText = `--sh:${sh}px;--z:${z}`;
   $("card").hidden = side !== "card"; $("qr").hidden = side !== "qr";
-  $$("[data-go]").forEach(b => b.setAttribute("aria-pressed", b.dataset.go === v)); $$("[data-side]").forEach(b => b.setAttribute("aria-pressed", b.dataset.side === side)); cut(document); fit(); if (v === "design") thumbs(); if (v === "share") shots(); if (v === "home") mine(); if (was !== v && v !== "preview") scrollTo(0,0); if (was !== v && ["preview","start"].includes(v)) reveal($("card")); cycle(v === "start"); };
+  $$("[data-go]").forEach(b => b.setAttribute("aria-pressed", b.dataset.go === v)); $$("[data-side]").forEach(b => b.setAttribute("aria-pressed", b.dataset.side === side)); cut(document); fit(); if (v === "design") thumbs(); if (v === "share") shots(); if (v === "home") mine(); if (v === "start") landing(); if (was !== v && v !== "preview") scrollTo(0,0); if (was !== v && ["preview","start"].includes(v)) reveal($("card")); cycle(v === "start"); const tc = document.querySelector("meta[name=theme-color]"); if (tc) tc.content = v === "start" ? "#66023c" : "#f0f2f4"; };
 $$("[data-side]").forEach(b => b.onclick = () => { side = b.dataset.side; $("card").hidden = side !== "card"; $("qr").hidden = side !== "qr"; $$("[data-side]").forEach(x => x.setAttribute("aria-pressed", x === b)); cut(document); fit(); if (side === "card") reveal($("card")); });
 let spin; const cycle = on => { clearInterval(spin); if (!on) { if (show >= 0) { show = -1; render(); } return; } if (show < 0) { show = 0; render(); } if (!S.who && !matchMedia("(prefers-reduced-motion:reduce)").matches) spin = setInterval(() => { show++; render(); reveal($("card")); }, 3400); };
 $$("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
@@ -114,7 +113,33 @@ let shotId = 0; const shots = async () => { const id = ++shotId; await prep(); i
 $("opts").onclick = async e => { const b = e.target.closest(".o"); if (!b) return; if (!ready()) return say("Publish first, so your QR code works"); const k = b.id.slice(2), u = slug(S.user) || "card";
   $$(".o").forEach(x => x.disabled = true); try { await (SCENE[k] ? save(`${u}-${{page:"qr-page",wall:"lock-screen",video:"video-background",png:"qr"}[k]}.png`, await pict(k)) : save(`${u}-${{tent:"table-stand",poster:"poster",card:"business-card",sheet:"stickers"}[k]}.pdf`, await pdf(k))); } catch (x) { console.error(x); say("That file couldn't be made. Please try again."); } finally { $$(".o").forEach(x => x.disabled = false); } };
 
+/* ---------- landing page ---------- */
+$("flogo").innerHTML = document.querySelector("#brand svg").outerHTML;
+/* every eye looks at the pointer by itself, so they go a little cross-eyed when it comes close */
+const EYES = [...$$("#brand .e, #flogo .e").map(e => [e,2.3]), ...$$("#peek .big").map(e => [e,34])]; let seen = 0;
+const stare = (x, y) => EYES.forEach(([e,far]) => { const r = e.getBoundingClientRect(); if (!r.width) return; const big = far > 9, dx = x - r.left - r.width*(big ? .5 : .42), dy = y - (big ? r.top + r.width*.48 : r.top + r.height*.54), d = Math.hypot(dx,dy) || 1, m = Math.min(1, d/(big ? 190 : 60))*far; e.querySelector(".mv").style.transform = `translate(${dx/d*m}px,${big ? Math.min(6, dy/d*m) : dy/d*m}px)`; });
+for (const t of ["pointermove","pointerdown"]) addEventListener(t, e => { seen = Date.now(); stare(e.clientX, e.clientY); }, {passive:true});
+const still = matchMedia("(prefers-reduced-motion:reduce)");
+/* on a phone there is no pointer, so they glance around */
+setInterval(() => { if (!document.hidden && !still.matches && Date.now() - seen > 3500) stare(Math.random()*innerWidth, Math.random()*innerHeight); }, 1900); stare(innerWidth*.7, innerHeight);
+$("peek").onclick = () => $("brand").click();
+
+/* the three pictures keep changing: a card, a QR page, something printed */
+const TURN = [["health","developer","music","shop","freelancer","photo"].map(k => ["card",k]), ["music","founder","health","designer","shop"].map(k => ["page",k]), [["tent","shop"],["card","founder"],["sheet","music"],["poster","health"],["tent","photo"],["card","designer"]]], at = [0,0,0];
+/* S is only borrowed for a moment, never while waiting */
+const as = (s, fn) => { const keep = S; S = s; try { return fn(); } finally { S = keep; } }, onStart = () => document.body.dataset.view === "start";
+const turn = async (n, move) => { const [kind, k] = TURN[n][at[n]], w = WHO.find(w => w.k === k), t = idx(w.best[0]);
+  if (!n) { const el = $("us1"), box = el.closest(".lth"); box.style.setProperty("--k", box.offsetWidth/390); await document.fonts.load(`${TPL[t].font[1]} 40px "${TPL[t].font[0]}"`).catch(() => {}); if (!onStart()) return; paint(el,t,0); el.dataset.n = w.ex.name; el.innerHTML = cardHTML(w.ex,t).replace(/<(\/?)(a|button)\b/g,"<$1span").replace(/ href="[^"]*"/g,""); fitScr(el); cut(el.parentNode); return move && reveal(el); }
+  const c = $("us" + (n+1)), s = {...blankCard(""), who:k, tpl:t, cols:{}}; await as(s, prep); if (!onStart()) return;
+  const go = (a, b, ms, ease) => c.animate([a,b], {duration:ms, easing:ease, fill:"both"}).finished.catch(() => {}), none = {transform:"none", opacity:1};
+  if (move) await go(none, n === 1 ? {transform:"translateX(-70%)", opacity:0} : {transform:"translateY(-60%) rotate(-7deg)", opacity:0}, 260, "cubic-bezier(.5,0,.8,.4)");
+  const g = c.getContext("2d"); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,600,450); g.scale(5,5); as(s, () => MOCK[kind](g));
+  if (move) go(n === 1 ? {transform:"translateX(70%)", opacity:0} : {transform:"translateY(65%) rotate(8deg)", opacity:0}, none, 520, "cubic-bezier(.2,1.15,.4,1)"); };
+let landed = 0, inView = false, beat = 0; const landing = async () => { if (landed) return; landed = 1; for (const n of [0,1,2]) await turn(n); if (!onStart()) landed = 0; };
+new IntersectionObserver(([x]) => inView = x.isIntersecting, {threshold:.25}).observe($("uses"));
+setInterval(() => { if (!inView || !onStart() || document.hidden || still.matches || !landed) return; const n = beat++ % 3; at[n] = (at[n]+1) % TURN[n].length; turn(n, 1); }, 1150);
+
 /* ---------- start ---------- */
-const boot = d => { try { d ||= JSON.parse(localStorage.getItem("tadaa-1") || localStorage.getItem("onepeek-1")); } catch {} if (d?.S) { S = {...blankCard(""), ...d.S}; if (!TPL[S.tpl]) S.tpl = 0; if (S.who) mode = "best"; started = d.started; uid = d.uid || ""; pub = d.pub || null; key = d.key || "new"; drafts = d.drafts || {}; CARDS = d.CARDS || []; } sync(); go(uid ? "home" : started ? "you" : "start"); Promise.all(TPL.map(T => document.fonts.load(`${T.font[2]||""} ${T.font[1]} 40px "${T.font[0]}"`))).then(() => { fit(); thumbs(); }); };
+const boot = d => { try { d ||= JSON.parse(localStorage.getItem("tadaa-1") || localStorage.getItem("onepeek-1")); } catch {} if (d?.S) { S = {...blankCard(""), ...d.S}; if (!TPL[S.tpl]) S.tpl = 0; if (S.who) mode = "best"; started = d.started; uid = d.uid || ""; pub = d.pub || null; key = d.key || "new"; drafts = d.drafts || {}; CARDS = d.CARDS || []; } sync(); go(uid ? "home" : started ? "you" : "start"); Promise.all(TPL.map(T => document.fonts.load(`${T.font[2]||""} ${T.font[1]} 40px "${T.font[0]}"`))).then(() => { fit(); thumbs(); if (document.body.dataset.view === "start") landing(); }); };
 if (window.claude?.hot?.ready) claude.hot.ready(boot); else boot(window.claude?.hot?.data);
 ro.observe($("phone"));
