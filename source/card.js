@@ -7,6 +7,6 @@ document.fonts.ready.then(() => setTimeout(fit, 60)); addEventListener("resize",
 const tell = t => { $("msg").textContent = t; $("msg").classList.add("on"); setTimeout(() => $("msg").classList.remove("on"), 2400); };
 el.addEventListener("click", async e => { if (e.target.closest(".save")) return location.href = "/" + PUB.user + ".vcf"; const a = e.target.closest("[data-a]"); if (!a) return;
   if (a.dataset.a === "copy") { try { await navigator.clipboard.writeText(addr()); tell("Link copied"); } catch { tell(addr()); } }
-  else { const u = URL.createObjectURL(await pict("png")), l = document.createElement("a"); l.href = u; l.download = PUB.user + "-qr.png"; l.click(); setTimeout(() => URL.revokeObjectURL(u), 9999); } });
+  else { const u = URL.createObjectURL(await pict("page")), l = document.createElement("a"); l.href = u; l.download = PUB.user + "-qr-page.png"; l.click(); setTimeout(() => URL.revokeObjectURL(u), 9999); } });
 /* back from another page: play it again */
 addEventListener("pageshow", e => { if (e.persisted && !isQR) reveal(el); });

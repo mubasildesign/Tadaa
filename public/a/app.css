@@ -9,7 +9,7 @@
 @font-face{font-family:Caveat;src:url(/a/fonts/caveat.woff2) format("woff2");font-display:swap;font-weight:400 700}
 @font-face{font-family:Libre Caslon Display;src:url(/a/fonts/caslon.woff2) format("woff2");font-display:swap;font-weight:400}
 @font-face{font-family:Abril Fatface;src:url(/a/fonts/abril-fatface.woff2) format("woff2");font-display:swap;font-weight:400}
-:root{color-scheme:light;--bg:#f0f2f4;--ink:#2340cc;--red:#c9341a;--paper:#fff;--c:#f0f2f4;--tint:#e4e8fb;--body:#15171c;--soft:#5b616c;--line:#dde0e5}
+:root{color-scheme:light;--bg:#f0f2f4;--ink:#66023c;--red:#c9341a;--paper:#fff;--c:#f0f2f4;--tint:#e8dfe5;--body:#15171c;--soft:#5b616c;--line:#dde0e5}
 *{box-sizing:border-box;min-width:0;margin:0}
 html,body{height:100%}
 body{background:var(--bg);color:var(--body);font:400 16px/1.45 Geist,system-ui,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overflow-x:clip}
@@ -84,7 +84,7 @@ body:not([data-view=start]) :is(#start,#join),[data-view=start] :is(#steps,#form
 .ri{width:26px;flex:none;display:grid;place-items:center;color:var(--ink);font-weight:700;font-size:21px;line-height:1}.ri svg{width:24px;height:24px}
 .rb2{flex:1;min-width:0;padding:9px 0}.rb2>span{display:block;font-size:13px;line-height:1.25;color:var(--soft)}
 .rb2 input,.rb2 b{display:block;width:100%;border:0;background:none;padding:1px 0 0;font-size:17px;line-height:1.35;font-weight:500;outline:none}
-.rw:focus-within{background:#f7f8fe}.rw:has([aria-invalid=true]){background:#fdf1ee}
+.rw:focus-within{background:#faf7f9}.rw:has([aria-invalid=true]){background:#fdf1ee}
 .rb2 input::placeholder,#claim::placeholder{color:var(--body);opacity:.32;font-weight:400}
 button.rw{cursor:pointer}
 .err{font-size:14px;color:var(--red);padding:0 15px 10px}.err:empty{display:none}.err::before{display:none!important}
@@ -110,7 +110,7 @@ button.rw{cursor:pointer}
 #tpl>button[aria-pressed=true]{font-weight:600;color:var(--ink)}#tpl>button[aria-pressed=true] .th{box-shadow:0 0 0 2px var(--bg),0 0 0 4.5px var(--ink)}
 .tick{position:absolute;right:-7px;top:-7px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:none;place-items:center;box-shadow:0 0 0 2.5px var(--bg);z-index:3}.tick svg{width:15px;height:15px;stroke-width:3}#tpl>button[aria-pressed=true] .tick{display:grid}
 /* share step */
-.addr .rw{padding-right:6px}.addr .rb2{display:flex;align-items:center;font-size:17px;color:var(--soft)}.addr .rb2 span{display:inline;font-size:17px;flex:none}.addr .rb2 input{padding:0;font-weight:600;color:var(--body)}
+.addr .rw{padding-right:6px;gap:0}.adl{display:flex!important;align-items:center;font-size:17px!important;color:var(--soft);min-width:0}.adl span{font-size:17px!important;flex:none}.adl input{padding:0;font-weight:600;color:var(--body);min-width:0;flex:1}.adl b{font-weight:500;color:var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}.addr .lnk{padding:0 12px;margin:0;flex:none}.opn{width:40px;height:44px;display:grid;place-items:center;color:var(--ink);flex:none}.opn[hidden]{display:none}
 .outs{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px 13px}
 .o{text-align:left;font-size:14px;line-height:1.3;color:var(--soft)}.o canvas{display:block;width:100%;aspect-ratio:4/3;border-radius:16px;background:#e2e5e9;margin-bottom:9px}.o b{display:block;font-size:16px;font-weight:600;color:var(--body)}.o:disabled{opacity:.5}
 /* sheet */
@@ -125,7 +125,7 @@ dialog::backdrop{background:#15171c80}
 
 
 .i{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-#brand{display:flex;align-items:center;min-height:44px}#brand .logo{height:35px;width:110px;overflow:visible;margin-left:-2px}
+#brand{display:flex;align-items:center;min-height:44px}#brand .logo{height:35px;width:119px;overflow:visible;margin-left:-2px}
 .e{transform-box:fill-box;transform-origin:50% 60%}.lid{opacity:0}.pu{animation:look 7s infinite}.e .pu{transform-box:fill-box;transform-origin:50% 50%}
 @keyframes look{0%,22%{transform:translate(0,2px)}26%,44%{transform:translate(-2.4px,1px)}48%,66%{transform:translate(2.4px,1px)}70%,91%,97%,100%{transform:translate(0,2px)}94%{transform:translate(0,2px) scaleY(.1)}}
 .go .ta{animation:b1 .3s both}.go .da{animation:b2 1.2s both}.go .lid{animation:b3 1.2s both}.go .pu{animation:b4 1.2s both}.go .e1{animation:b5 1.2s both}.go .e2{animation:b5 1.2s .05s both}
@@ -144,15 +144,19 @@ header.top #login{margin-left:0}body:not([data-view=start]) #login{display:none}
 #ask h2{font-size:24px;letter-spacing:-.03em}#ask p{margin:10px 0 18px;color:var(--soft)}#asb{display:grid;gap:10px}
 #auth .sh{background:none;position:static;padding:0 2px}
 /* my cards and account */
-body:not([data-view=home]) #home,[data-view=home] :is(#steps,#form,#prev,.tabs){display:none}
+body:not([data-view=home]) #home,body:not([data-view=account]) #account,:is([data-view=home],[data-view=account]) :is(#steps,#form,#prev,.tabs),body:not([data-in]) #back,:is([data-view=home],[data-view=start]) #back{display:none}
+#back{display:flex;align-items:center;gap:4px;min-height:44px;font-weight:600;color:var(--ink);width:100%;text-align:left}#back .i{width:20px;margin-left:-5px}
 #me{width:42px;height:42px;border-radius:50%;background:var(--ink);color:#fff;font-weight:600;font-size:17px;flex:none}
-#home{padding-bottom:48px}#home h2{font-size:34px;letter-spacing:-.04em;margin:14px 4px 16px}#home h3{font-size:21px;letter-spacing:-.03em;margin:34px 4px 9px}
+#home,#account{padding-bottom:48px}:is(#home,#account) h2{font-size:34px;letter-spacing:-.04em;margin:14px 4px 16px}
 .mc1{display:flex;gap:16px;background:#fff;border-radius:18px;padding:12px;margin-bottom:12px}.mc1>button{flex:none;border-radius:11px;overflow:hidden;width:92px;height:158px;position:relative;box-shadow:0 0 0 1px var(--line)}.mc1 .clip{position:absolute;left:0;top:0;width:390px;height:670px;transform:scale(.2359);transform-origin:0 0;pointer-events:none}
 .mc1>div{flex:1;min-width:0;display:flex;flex-direction:column;padding:4px 2px 0}.mc1 strong{font-size:18px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mc1 a,.mc1 .ad{color:var(--soft);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 0 6px}.mc1 em{font-style:normal;font-size:14px;color:#8a5a00}
 .mc1 .bs{margin-top:auto;display:flex;gap:8px}.mc1 .bs .b{flex:1;min-height:44px;padding:0 8px;font-size:15px;border-radius:12px}.mc1 .bs .b.k{font-size:15px;min-height:44px}.mc1 .icb{margin:0;width:44px}
-#full{margin:10px 4px 0}#full:empty{display:none}#home .rw{font-weight:500}#home button.rw{min-height:56px}#home .grp>*+*::before{content:"";position:absolute;left:15px;right:0;top:0;border-top:1px solid var(--line)}.del{color:var(--red)}
+#full{margin:10px 4px 0}#full:empty{display:none}#account .rw{font-weight:500}#account button.rw{min-height:56px}#account .grp>*+*::before{content:"";position:absolute;left:15px;right:0;top:0;border-top:1px solid var(--line)}.del{color:var(--red)}
 #nwd{width:min(420px,100vw);padding:20px 18px calc(20px + env(safe-area-inset-bottom));background:var(--bg)}#nwd h2{font-size:24px;letter-spacing:-.03em}#nwd p{margin:8px 0 14px;color:var(--soft)}#nwd .err{margin:8px 2px 0;padding:0;color:var(--red)}#nwd .b{width:100%;margin-top:12px}
-@media(max-width:899px){#home{order:2}[data-view=home] #app{padding-bottom:0!important}}
+@media(max-width:899px){#home,#account{order:2}:is([data-view=home],[data-view=account]) #app{padding-bottom:0!important}}
+.mc1 a+a{padding:0 0 6px}.mc1 a{align-self:flex-start;max-width:100%;cursor:pointer}
+.opn svg{width:19px;height:19px;stroke-width:1.7}#publish[hidden]{display:none}#live{margin-top:12px}
+.mc1 a{text-decoration:underline;text-underline-offset:3px}
 /* ---- the card itself: sized from its own screen (cqw / cqh), so it is identical in the preview and on a phone ---- */
 .scr{container-type:size;position:absolute;inset:0;background:var(--bg);color:var(--ink);font-weight:500;line-height:1.2;overflow:hidden}
 .scr[hidden]{display:none}

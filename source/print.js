@@ -81,12 +81,18 @@ function qrface(g,x,y,w,h,stand) { const col = ground(g,x,y,w,h), a = area(x,y,w
 function badge(g,cx,cy,r) { const c = COL(), t = TPL[S.tpl].n, D = view(); g.save(); g.beginPath(); g.arc(cx,cy,r,0,7); g.clip(); F2(g,lum(c[1]) < .2 && t !== 0 ? c[1] : c[0],cx-r,cy-r,2*r,2*r); g.beginPath(); g.arc(cx,cy,r*.79,0,7); g.clip(); ground(g,cx-r*.8,cy-r*.8,r*1.6,r*1.6,1); const s = r*1.080; tile(g,cx-s/2,cy-s/2,s); g.restore();
   const ring = (txt,top) => { let z = r*.135; g.fillStyle = "#fff"; const f = () => { g.font = `600 ${z}px Geist`; return [...txt].map(ch => g.measureText(ch).width + z*.04); }; let ws = f(); while (ws.reduce((p,q) => p+q,0) > r*.89*2.3) { z *= .94; ws = f(); } const R = top ? r*.852 : r*.852+z*.72, tot = ws.reduce((p,q) => p+q,0)/R; let an = top ? -Math.PI/2-tot/2 : Math.PI/2+tot/2; [...txt].forEach((ch,i) => { const q = ws[i]/R, m = an+(top ? q/2 : -q/2); g.save(); g.translate(cx+Math.cos(m)*R,cy+Math.sin(m)*R); g.rotate(top ? m+Math.PI/2 : m-Math.PI/2); g.fillText(ch,-ws[i]/2,0); g.restore(); an += top ? q : -q; }); };
   ring(D.name,1); ring(scanLine(D),0); [0,Math.PI].forEach(q => { g.fillStyle = "#fff"; g.beginPath(); g.arc(cx+Math.cos(q)*r*.895,cy,r*.022,0,7); g.fill(); }); }
+/* the whole QR page: name on top, a big code, the link below. For a phone-shaped picture and an A4 poster */
+function qrpage(g,x,y,w,h) { const t = TPL[S.tpl].n, D = view(), c = COL(), u = w/36, low = t === 27 && h/w < 1.6 ? h*.09 : 0; if (low) F2(g,c[2],x,y,w,h); const col = ground(g,x,y+low,w,h,t === 20 ? 1 : 0), cx = x+w/2+u*({33:1.3,38:2.5}[t]||0), W = w-u*({33:9,38:11,3:8}[t]||7), top = y+u*((HD[t]||0)+3.2), bot = y+h-u*((FT[t]||0)+3.4);
+  const s = Math.min(W*({27:.62,14:.8}[t]||.86), (bot-top)*.56); g.fillStyle = col; let b = nameAt(g,cx,top,W,h*.115,.5); if (D.title) { put(g,D.title,cx,b+u*2.7,u*1.7,400,W,.5); b += u*2.7; }
+  const e = bot-u*4.4, qy = t === 27 ? y+low+h*.595-s/2 : Math.min(e-s, Math.max(b+u*2, (b+e-s)/2+u*.4)); tile(g,cx-s/2,qy,s); g.fillStyle = t === 10 ? c[0] : low ? "#fff" : col;
+  put(g,scanLine(D),cx,bot-u*2.4,u*2.1,600,W,.5); put(g,SHOW+D.user,cx,bot,u*1.6,400,W,.5); }
 const cutline = (g,p) => { g.strokeStyle = "#b5bac4"; g.lineWidth = .15; g.stroke(p); };
 /* each file: pages of [width, height, bleed, dots per mm, draw] */
 const FILES = {
   tent: [[210,297,0,11.8,g => { F2(g,"#fff",0,0,210,297); const pg = (y,h) => { g.save(); g.beginPath(); g.rect(0,y,210,h); g.clip(); qrface(g,0,y,210,h,1); g.restore(); };
     g.save(); g.translate(210,252); g.rotate(Math.PI); pg(126,110); g.restore(); pg(126,110);
     [16,126,236].forEach(y => { dash(g,0,y,7,y,"#8a92a0",.25,[1.2,1]); dash(g,203,y,210,y,"#8a92a0",.25,[1.2,1]); }); g.fillStyle = "#5a606b"; put(g,"Glue here",105,9.5,3.6,500,60,.5); put(g,"Fold at the three dotted marks into a triangle. Glue the top strip under this side.",105,266,3.6,500,180,.5); }]],
+  poster: [[210,297,0,11.8,g => qrpage(g,0,0,210,297)]],
   card: [[96,60,3,24,g => face(g,0,0,96,60)],[96,60,3,24,g => qrface(g,0,0,96,60)]],
   sheet: [[210,297,0,11.8,g => { F2(g,"#fff",0,0,210,297); [10,108].forEach(x => { const p = rect(x,12,92,56,3); g.save(); g.clip(p); qrface(g,x,12,92,56); g.restore(); cutline(g,p); }); for (let r=0;r<3;r++) for (let c=0;c<3;c++) { const X = 41+c*64, Y = 107+r*66; badge(g,X,Y,29); const p = new Path2D(); p.arc(X,Y,29,0,7); cutline(g,p); } }]],
 };
@@ -97,7 +103,8 @@ async function pdf(kind) { await prep(); const K = 72/25.4, f = v => v.toFixed(2
     obj(n,`<</Type/Page/Parent 2 0 R/MediaBox ${box}${trim ? `/BleedBox ${box}/TrimBox[${f(b)} ${f(b)} ${f(w*K-b)} ${f(h*K-b)}]` : ""}/Resources<</XObject<</I ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`); obj(n+1,`<</Length ${ops.length}>>stream\n`,ops,"\nendstream"); obj(n+2,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>stream\n`,jpg,"\nendstream"); }
   const xr = len; add(`xref\n0 ${off.length}\n0000000000 65535 f \n${off.slice(1).map(o => String(o).padStart(10,"0") + " 00000 n \n").join("")}trailer<</Size ${off.length}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`); return new Blob(parts,{type:"application/pdf"}); }
 /* pictures for screens */
-const SCENE = {wall:[100,216.7,12.9,(g,w,h) => { const col = ground(g,0,0,w,h,1), D = view(), s = 64, y = h*.47; tile(g,(w-s)/2,y,s); g.fillStyle = col; put(g,scanLine(D),w/2,y+s+9,5,600,w-14,.5); put(g,D.name,w/2,y+s+16,4.4,400,w-14,.5); }],
+const SCENE = {page:[100,195,12.9,(g,w,h) => qrpage(g,0,0,w,h)],
+  wall:[100,216.7,12.9,(g,w,h) => { const col = ground(g,0,0,w,h,1), D = view(), s = 64, y = h*.47; tile(g,(w-s)/2,y,s); g.fillStyle = col; put(g,scanLine(D),w/2,y+s+9,5,600,w-14,.5); put(g,D.name,w/2,y+s+16,4.4,400,w-14,.5); }],
   video:[160,90,12,(g,w,h) => { const col = ground(g,0,0,w,h,1), D = view(), s = 27, x = w-s-8; tile(g,x,8,s); g.fillStyle = col; put(g,D.name,x+s/2,8+s+4.8,3,600,34,.5); if (D.title) put(g,D.title,x+s/2,8+s+8.6,2.3,400,34,.5); }],
   png:[100,100,20,(g,w) => { F2(g,"#fff",0,0,w,w); qrDraw(g,11,11,78); }]};
 async function pict(k) { await prep(); const [w,h,px,draw] = SCENE[k], c = document.createElement("canvas"); c.width = Math.round(w*px); c.height = Math.round(h*px); const g = c.getContext("2d"); g.scale(px,px); draw(g,w,h); return new Promise(r => c.toBlob(r,"image/png")); }

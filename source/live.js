@@ -10,8 +10,9 @@ const sig = () => JSON.stringify(pack()), changed = () => !pub || pub.sig !== si
 /* a QR is only worth printing once the link behind it is online */
 const ready = () => !LIVE || !!pub && pub.slug === slug(S.user).replace(/-$/,"");
 const pubUI = () => { const on = !!pub, ch = changed(), u = A?.user();
-  $("publish").textContent = !on ? "Publish my Tadaa" : ch ? "Publish changes" : "Published"; $("publish").disabled = on && !ch;
-  $("live").hidden = !on; if (on && LIVE) $("opn").href = "/" + pub.slug;
+  $("publish").textContent = !on ? "Publish my Tadaa" : ch ? "Publish changes" : "Published"; $("publish").disabled = false; $("publish").hidden = on && !ch;
+  $("live").hidden = $("opn").hidden = $("opq").hidden = !on; if (on && LIVE) { $("opn").href = "/" + pub.slug; $("opq").href = "/" + pub.slug + "/qr"; }
+  $("qrl").textContent = SHOW + (slug(S.user).replace(/-$/,"") || "yourname") + "/qr"; document.body.toggleAttribute("data-in", !!u);
   $("ln").hidden = !(on && pub.slug !== slug(S.user).replace(/-$/,"")); $("ln").textContent = on ? `Your old link, ${SHOW}${pub.slug}, will keep working too.` : "";
   if (LIVE) $("qn").textContent = ready() ? "Test a printed code with your phone before you print many." : "Publish first. Then your QR code opens your card.";
   $("login").hidden = !!u || !CFG.auth; $("me").hidden = !u; $("reset").hidden = !!u; if (u) { $("me").textContent = (u.email || "?")[0].toUpperCase(); $("acw").textContent = u.email || "Your account"; $("pwd").hidden = !A.hasPassword(); } };
@@ -43,16 +44,19 @@ const show_ = (k, d) => { delete drafts[k]; key = k; S = d.S; pub = d.pub; start
 const online = c => { const s = unpack(c.s), k = S; S = s; const g = sig(); S = k; return {S:s, pub:{slug:c.slug, sig:g}}; };
 const pick = k => { if (k !== key || !started) { stash(); const c = CARDS.find(c => c.id === k); show_(k, drafts[k] || online(c)); } };
 const mine = () => { stash(); const all = [...CARDS.map(c => ({k:c.id, ...online(c), ...(drafts[c.id] ? {S:drafts[c.id].S, late:1} : {}), slug:c.slug})), ...(drafts.new ? [{k:"new", S:drafts.new.S, slug:""}] : [])];
-  $("mine").innerHTML = all.map(c => `<div class="mc1" data-c="${esc(c.k)}"><button type="button" data-do="edit" aria-label="Edit ${esc(c.S.name || "card")}"><span class="clip"><span class="scr" style="display:block"></span></span></button><div><strong>${esc(c.S.name.trim() || "New card")}</strong>${c.slug ? `<a ${LIVE ? `href="/${esc(c.slug)}" target="_blank" rel="noopener"` : ""}>${esc(SHOW + c.slug)}</a>` : `<span class="ad">${esc(SHOW + c.S.user)}</span>`}${!c.slug ? "<em>Not published yet</em>" : c.late ? "<em>Changes not published</em>" : ""}<div class="bs"><button type="button" class="b k" data-do="edit">Edit</button><button type="button" class="b" data-do="share">${c.slug ? "Share" : "Publish"}</button><button type="button" class="icb" data-do="bin" aria-label="Delete ${esc(c.S.name || "card")}">${G.bin}</button></div></div></div>`).join("");
+  $("mine").innerHTML = all.map(c => `<div class="mc1" data-c="${esc(c.k)}"><button type="button" data-do="edit" aria-label="Edit ${esc(c.S.name || "card")}"><span class="clip"><span class="scr" style="display:block"></span></span></button><div><strong>${esc(c.S.name.trim() || "New card")}</strong>${c.slug ? `<a ${LIVE ? `href="/${esc(c.slug)}" target="_blank" rel="noopener"` : `data-do="see"`}>${esc(SHOW + c.slug)}</a><a ${LIVE ? `href="/${esc(c.slug)}/qr" target="_blank" rel="noopener"` : `data-do="seeqr"`}>QR page</a>` : `<span class="ad">${esc(SHOW + c.S.user)}</span>`}${!c.slug ? "<em>Not published yet</em>" : c.late ? "<em>Changes not published</em>" : ""}<div class="bs"><button type="button" class="b k" data-do="edit">Edit</button><button type="button" class="b" data-do="share">${c.slug ? "Share" : "Publish"}</button><button type="button" class="icb" data-do="bin" aria-label="Delete ${esc(c.S.name || "card")}">${G.bin}</button></div></div></div>`).join("");
   $$("#mine .scr").forEach((e,i) => { const c = all[i], k = S; S = c.S; const D = view(); S = k; paint(e, c.S.tpl, c.S.cols[c.S.tpl]||0); e.dataset.n = D.name; e.innerHTML = cardHTML(D, c.S.tpl).replace(/<(\/?)(a|button)\b/g,"<$1span").replace(/ href="[^"]*"/g,""); fitScr(e); }); cut($("mine"));
   $("newc").hidden = all.length >= MAX || !!drafts.new; $("full").textContent = all.length >= MAX ? `You can have ${MAX} cards. Delete one to make room.` : ""; store(); };
 $("mine").onclick = e => { const b = e.target.closest("[data-do]"); if (!b) return; const k = b.closest(".mc1").dataset.c, a = b.dataset.do;
+  if (a.startsWith("see")) { pick(k); go("share"); return peek(a === "seeqr" ? "qr" : "card"); }
   if (a !== "bin") { pick(k); return go(a === "edit" ? "you" : "share"); }
   const c = CARDS.find(c => c.id === k), gone = () => { CARDS = CARDS.filter(x => x.id !== k); delete drafts[k]; if (key === k) { key = "new"; pub = null; started = false; S = blankCard(""); } first(); go("home"); say("Card deleted"); };
   ask("Delete this card?", c ? `${SHOW}${c.slug} goes offline and its QR code stops working.` : "This card isn't published. It will be gone for good.", [["Delete card", async () => { try { if (c) await api("cards/" + k, {method:"DELETE"}); gone(); } catch (e) { say(e.message); } }],["Keep it",null,1]]); };
 $("newc").onclick = () => { $("nwi").value = $("nwe").textContent = ""; $("nwd").showModal(); $("nwi").focus(); };
 $("nwx").onclick = () => $("nwd").close(); $("nwi").oninput = e => { e.target.value = slug(e.target.value); $("nwe").textContent = ""; };
 $("nwf").onsubmit = async e => { e.preventDefault(); $("nwb").disabled = true; const u = await claimed($("nwi"), t => $("nwe").textContent = t); $("nwb").disabled = false; if (!u) return; $("nwd").close(); stash(); show_("new", {S:blankCard(u), pub:null}); go("you"); };
+/* the demo has no real pages to open, so it shows them in the preview */
+const peek = v => { if (innerWidth < 900) go("preview"); flip(v); if (v === "card") reveal($("card")); };
 /* something to show beside the list on a wide screen */
 const first = () => { if (!started && CARDS[0]) { show_(CARDS[0].id, drafts[CARDS[0].id] || online(CARDS[0])); } else sync(); };
 

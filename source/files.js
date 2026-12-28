@@ -10,4 +10,4 @@ $("card").addEventListener("click", e => { if (!e.target.closest(".save")) retur
   const v = ["BEGIN:VCARD","VERSION:3.0",`N:${vesc(l)};${vesc(ws.join(" "))};;;`,`FN:${vesc(S.name.trim())}`]; if (S.title) v.push("TITLE:" + vesc(S.title));
   if (telOk(S.phone)) v.push("TEL;TYPE=CELL:+" + digits(S.phone)); if (mailOk(S.email)) v.push("EMAIL;TYPE=INTERNET:" + S.email.trim());
   S.links.forEach((l,i) => v.push(`item${i+1}.URL:${l.href}`,`item${i+1}.X-ABLabel:${vesc(l.label)}`)); save((slug(S.user)||"contact") + ".vcf", new Blob([v.concat("END:VCARD","").join("\r\n")],{type:"text/vcard"})); });
-$("qr").addEventListener("click", async e => { const a = e.target.closest("[data-a]"); if (!a) return; if (a.dataset.a === "dl") return $("o-png").click(); copyLink(); });
+$("qr").addEventListener("click", async e => { const a = e.target.closest("[data-a]"); if (!a) return; if (a.dataset.a === "dl") return $("o-page").click(); copyLink(); });

@@ -235,7 +235,8 @@ function qrPaths(t = TPL[S.tpl].n, c = COL()) { const q = matrix(), n = q.getMod
     else if (kind === "vbar") { if (on(x,y-1)) continue; let e = y; while (on(x,e+1)) e++; d += rr(x+.09,y+.04,.820,e-y+.920,.410); } else if (kind === "hbar") { if (on(x-1,y)) continue; let e = x; while (on(e+1,y)) e++; d += rr(x+.04,y+.09,e-x+.920,.820,.410); }
     else { const a = on(x-1,y), b = on(x+1,y), u = on(x,y-1), v = on(x,y+1), z = .42; d += rr(x-.01,y-.01,1.020,1.020,a||u?0:z,b||u?0:z,b||v?0:z,a||v?0:z); } }
   const E = {sq:[0,0,0],round:[2,1.2,.9],circle:[3.5,2.5,1.5],leaf:[2.6,1.7,1.2]}[eye], L = eye === "leaf"; let o = "", i = ""; [[0,0],[n-7,0],[0,n-7]].forEach(([x,y]) => { const k = (a,b,w,r) => L ? rr(a,b,w,w,r,0,r,0) : rr(a,b,w,w,r); o += k(x,y,7,E[0]) + k(x+1,y+1,5,E[1]); i += k(x+2,y+2,3,E[2]); });
-  return {n, d, o, i, gl, ink:c[0], hot:lum(c[1]) < .17 ? c[1] : c[0]}; }
+  const ink = [c[0],c[6],"#15171c"].find(k => k && lum(k) < .2); /* codes always sit on white, so never draw them in a light colour */
+  return {n, d, o, i, gl, ink, hot:lum(c[1]) < .17 ? c[1] : ink}; }
 const qrDraw = (g,x,y,s) => { const q = qrPaths(); g.save(); g.translate(x,y); g.scale(s/q.n,s/q.n); g.fillStyle = q.ink; g.fill(new Path2D(q.d)); g.fill(new Path2D(q.o),"evenodd"); g.fillStyle = q.hot; g.fill(new Path2D(q.i)); if (q.gl) { g.translate(q.n/2-2.7,q.n/2-2.7); g.scale(5.4/24,5.4/24); g.strokeStyle = q.hot; g.lineWidth = 2; g.lineCap = g.lineJoin = "round"; for (const m of q.gl.matchAll(/<path d="([^"]+)"|<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g)) { const p = m[1] ? new Path2D(m[1]) : new Path2D(); if (!m[1]) p.arc(+m[2],+m[3],+m[4],0,7); g.stroke(p); } } g.restore(); };
 function drawQR(t,c) { const q = qrPaths(t,c), z = 5.4/24, k = q.n/2-2.7; $("code").setAttribute("viewBox",`0 0 ${q.n} ${q.n}`); $("code").innerHTML = `<path d="${q.d}" fill="${q.ink}"/><path d="${q.o}" fill="${q.ink}" fill-rule="evenodd"/><path d="${q.i}" fill="${q.hot}"/>${q.gl ? `<g transform="translate(${k} ${k}) scale(${z})" fill="none" stroke="${q.hot}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${q.gl}</g>` : ""}`; }
 let show = -1; /* on the start page: which person is on display */
@@ -314,7 +315,7 @@ $("phx").onclick = e => { e.preventDefault(); e.stopPropagation(); S.photo = "";
 let timer; const say = t => { $("msg").textContent = t; $("msg").classList.add("on"); clearTimeout(timer); timer = setTimeout(() => $("msg").classList.remove("on"), 2800); };
 let side = "card", step = "you"; const STEPS = ["you","links","design","share"];
 /* on a phone the design and share steps keep a scaled, live card on screen; Preview opens it full size */
-const go = v => { if (v === "edit" || v === "back") v = step; if (v === "preview" && innerWidth >= 900) v = step; const was = document.body.dataset.view; if (STEPS.includes(v)) { step = v; side = v === "share" ? "qr" : "card"; } if (v === "start" || v === "home") side = "card";
+const go = v => { if (v === "start" && A?.user()) v = "home"; if (v === "edit" || v === "back") v = step; if (v === "preview" && innerWidth >= 900) v = step; const was = document.body.dataset.view; if (STEPS.includes(v)) { step = v; side = v === "share" ? "qr" : "card"; } if (["start","home","account"].includes(v)) side = "card";
   document.body.dataset.view = v; $$("[data-step]").forEach(e => e.hidden = e.dataset.step !== step);
   const sh = v === "start" ? Math.max(290, innerHeight - $("start").offsetHeight - 282) : v === "share" ? Math.max(250, innerHeight - 440) : Math.max(230, innerHeight*.4), zc = Math.min(1,(innerWidth - 56)/408), z = v === "start" ? (sh/zc <= 640 ? zc : Math.min(zc,(sh - 44)/738)) : (sh - 24)/738; $("stage").style.cssText = `--sh:${sh}px;--z:${z}`;
   $("card").hidden = side !== "card"; $("qr").hidden = side !== "qr";
@@ -333,14 +334,16 @@ $("publish").onclick = () => { $$("#form input[data-k],#form input[data-l],#form
 /* the big moment: the card makes its entrance, then the QR comes back */
 const flip = v => { side = v; $("card").hidden = v !== "card"; $("qr").hidden = v !== "qr"; $$("[data-side]").forEach(x => x.setAttribute("aria-pressed", x.dataset.side === v)); cut(document); fit(); };
 const tadaa = t => { flip("card"); reveal($("card")); if (innerWidth < 900) scrollTo({top:0, behavior:"smooth"}); say(t); setTimeout(() => step === "share" && document.body.dataset.view === "share" && flip("qr"), 3400); };
-const copyLink = async () => { try { await navigator.clipboard.writeText(addr()); say(LIVE ? "Link copied" : "Demo link copied"); } catch { say(addr()); } }; $("copy").onclick = e => { e.preventDefault(); copyLink(); };
+const qrAddr = () => addr() + "/qr", copyLink = async (u = addr()) => { if (!ready()) return say("Publish first, so the link works"); try { await navigator.clipboard.writeText(u); say((LIVE ? "" : "Demo ") + (u.endsWith("/qr") ? "QR page link copied" : "Card link copied")); } catch { say(u); } }; $("copy").onclick = e => { e.preventDefault(); copyLink(); };
+$("copyq").onclick = () => copyLink(qrAddr());
 
 /* small live pictures of every output on the share step */
-const OUT = [["page","QR page","Show it on your phone"],["tent","Table stand","A4, folds and stands up"],["card","Business card","Front and back, 90 × 54 mm"],["sheet","Stickers","A4 sheet of 11"],["wall","Lock screen","Phone wallpaper"],["video","Video call","1920 × 1080 background"],["png","QR code","PNG"]];
+const OUT = [["page","QR page","Full page picture"],["poster","Poster","A4, ready to print"],["tent","Table stand","A4, folds and stands up"],["card","Business card","Front and back, 90 × 54 mm"],["sheet","Stickers","A4 sheet of 11"],["wall","Lock screen","Phone wallpaper"],["video","Video call","1920 × 1080 background"],["png","QR code only","PNG"]];
 $("opts").innerHTML = OUT.map(([k,t,n]) => `<button type="button" class="o" id="o-${k}"><canvas width="480" height="360"></canvas><b>${t}</b>${n}</button>`).join("");
 const shade = (g,b,y,c="#15171c40") => { g.shadowColor = c; g.shadowBlur = b; g.shadowOffsetY = y; }, flat = g => { g.shadowColor = "#0000"; g.shadowBlur = g.shadowOffsetY = 0; };
 const MOCK = {
-  page: g => { const w = 34, h = 68; g.save(); g.translate(60,45); shade(g,16,6); g.fillStyle = "#15171c"; g.fill(rect(-w/2-1.6,-h/2-1.6,w+3.2,h+3.2,6)); flat(g); g.save(); g.clip(rect(-w/2,-h/2,w,h,4.6)); const col = ground(g,-w/2,-h/2,w,h,1); g.fillStyle = col; const b = nameAt(g,0,-h/2+7,w*.84,6,.5); put(g,scanLine(),0,b+4,2.3,400,w*.8,.5); tile(g,-13.5,-10,27); g.restore(); g.restore(); },
+  page: g => { const w = 38, h = 74.1; g.save(); g.translate(60-w/2,45-h/2); shade(g,16,6); g.fillStyle = "#15171c"; g.fill(rect(-1.6,-1.6,w+3.2,h+3.2,6)); flat(g); g.clip(rect(0,0,w,h,4.6)); qrpage(g,0,0,w,h); g.restore(); },
+  poster: g => { const w = 52, h = w*297/210; g.save(); g.translate(60-w/2,45-h/2); shade(g,12,5); g.fillStyle = "#fff"; g.fillRect(0,0,w,h); flat(g); g.beginPath(); g.rect(0,0,w,h); g.clip(); qrpage(g,0,0,w,h); g.restore(); },
   tent: g => { g.save(); g.translate(14,20); g.fillStyle = "#aeb4bd"; g.beginPath(); g.moveTo(92,0); g.lineTo(100,46); g.lineTo(92,48.2); g.fill(); shade(g,12,8); g.fillStyle = "#fff"; g.fillRect(0,0,92,48.2); flat(g); g.beginPath(); g.rect(0,0,92,48.2); g.clip(); qrface(g,0,0,92,48.2,1); g.restore(); },
   card: g => { [[22,33,-.09,qrface],[31,20,.05,face]].forEach(([x,y,r,f]) => { g.save(); g.translate(x+32,y+20); g.rotate(r); shade(g,10,5); g.fillStyle = "#fff"; g.fill(rect(-33,-19.8,66,39.6,1.6)); flat(g); g.clip(rect(-33,-19.8,66,39.6,1.6)); f(g,-33,-19.8,66,39.6); g.restore(); }); },
   sheet: g => { [[40,48,25],[82,41,21]].forEach(([x,y,r]) => { g.save(); shade(g,9,4); g.fillStyle = "#fff"; g.beginPath(); g.arc(x,y,r+1.4,0,7); g.fill(); flat(g); badge(g,x,y,r); g.restore(); }); },
@@ -349,8 +352,8 @@ const MOCK = {
   png: g => { g.save(); shade(g,10,4); g.fillStyle = "#fff"; g.fill(rect(30,15,60,60,5)); flat(g); qrDraw(g,37,22,46); g.restore(); },
 };
 let shotId = 0; const shots = async () => { const id = ++shotId; await prep(); if (id !== shotId || step !== "share") return; for (const [k] of OUT) { const g = $("o-"+k).querySelector("canvas").getContext("2d"); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,480,360); g.scale(4,4); try { MOCK[k](g); } catch (x) { console.error(x); } } };
-$("opts").onclick = async e => { const b = e.target.closest(".o"); if (!b) return; if (!ready()) return say("Publish first, so your QR code works"); const k = b.id.slice(2), u = slug(S.user) || "card"; if (k === "page") { if (innerWidth < 900) { go("preview"); side = "qr"; $("card").hidden = true; $("qr").hidden = false; $$("[data-side]").forEach(x => x.setAttribute("aria-pressed", x.dataset.side === "qr")); cut(document); fit(); } else say("Your QR page is on the right"); return; }
-  $$(".o").forEach(x => x.disabled = true); try { await (SCENE[k] ? save(`${u}-${{wall:"lock-screen",video:"video-background",png:"qr"}[k]}.png`, await pict(k)) : save(`${u}-${{tent:"table-stand",card:"business-card",sheet:"stickers"}[k]}.pdf`, await pdf(k))); } catch (x) { console.error(x); say("That file couldn't be made. Please try again."); } finally { $$(".o").forEach(x => x.disabled = false); } };
+$("opts").onclick = async e => { const b = e.target.closest(".o"); if (!b) return; if (!ready()) return say("Publish first, so your QR code works"); const k = b.id.slice(2), u = slug(S.user) || "card";
+  $$(".o").forEach(x => x.disabled = true); try { await (SCENE[k] ? save(`${u}-${{page:"qr-page",wall:"lock-screen",video:"video-background",png:"qr"}[k]}.png`, await pict(k)) : save(`${u}-${{tent:"table-stand",poster:"poster",card:"business-card",sheet:"stickers"}[k]}.pdf`, await pdf(k))); } catch (x) { console.error(x); say("That file couldn't be made. Please try again."); } finally { $$(".o").forEach(x => x.disabled = false); } };
 
 
 /* ---------- files ---------- */
@@ -365,7 +368,7 @@ $("card").addEventListener("click", e => { if (!e.target.closest(".save")) retur
   const v = ["BEGIN:VCARD","VERSION:3.0",`N:${vesc(l)};${vesc(ws.join(" "))};;;`,`FN:${vesc(S.name.trim())}`]; if (S.title) v.push("TITLE:" + vesc(S.title));
   if (telOk(S.phone)) v.push("TEL;TYPE=CELL:+" + digits(S.phone)); if (mailOk(S.email)) v.push("EMAIL;TYPE=INTERNET:" + S.email.trim());
   S.links.forEach((l,i) => v.push(`item${i+1}.URL:${l.href}`,`item${i+1}.X-ABLabel:${vesc(l.label)}`)); save((slug(S.user)||"contact") + ".vcf", new Blob([v.concat("END:VCARD","").join("\r\n")],{type:"text/vcard"})); });
-$("qr").addEventListener("click", async e => { const a = e.target.closest("[data-a]"); if (!a) return; if (a.dataset.a === "dl") return $("o-png").click(); copyLink(); });
+$("qr").addEventListener("click", async e => { const a = e.target.closest("[data-a]"); if (!a) return; if (a.dataset.a === "dl") return $("o-page").click(); copyLink(); });
 const rosArt = (g,x,y,w) => { g.save(); g.translate(x,y); g.scale(w/400,w/400); g.lineWidth = .6; g.strokeStyle = "#ffffff70"; g.stroke(new Path2D(W1)); g.strokeStyle = "#ffffff55"; g.stroke(new Path2D(W2)); g.restore(); };
 /* ---------- things to print and use elsewhere ----------
    Drawn in millimetres on a canvas: a ground per design, one piece of its artwork, the name in its own lettering and the QR in its own style. */
@@ -449,12 +452,18 @@ function qrface(g,x,y,w,h,stand) { const col = ground(g,x,y,w,h), a = area(x,y,w
 function badge(g,cx,cy,r) { const c = COL(), t = TPL[S.tpl].n, D = view(); g.save(); g.beginPath(); g.arc(cx,cy,r,0,7); g.clip(); F2(g,lum(c[1]) < .2 && t !== 0 ? c[1] : c[0],cx-r,cy-r,2*r,2*r); g.beginPath(); g.arc(cx,cy,r*.79,0,7); g.clip(); ground(g,cx-r*.8,cy-r*.8,r*1.6,r*1.6,1); const s = r*1.080; tile(g,cx-s/2,cy-s/2,s); g.restore();
   const ring = (txt,top) => { let z = r*.135; g.fillStyle = "#fff"; const f = () => { g.font = `600 ${z}px Geist`; return [...txt].map(ch => g.measureText(ch).width + z*.04); }; let ws = f(); while (ws.reduce((p,q) => p+q,0) > r*.89*2.3) { z *= .94; ws = f(); } const R = top ? r*.852 : r*.852+z*.72, tot = ws.reduce((p,q) => p+q,0)/R; let an = top ? -Math.PI/2-tot/2 : Math.PI/2+tot/2; [...txt].forEach((ch,i) => { const q = ws[i]/R, m = an+(top ? q/2 : -q/2); g.save(); g.translate(cx+Math.cos(m)*R,cy+Math.sin(m)*R); g.rotate(top ? m+Math.PI/2 : m-Math.PI/2); g.fillText(ch,-ws[i]/2,0); g.restore(); an += top ? q : -q; }); };
   ring(D.name,1); ring(scanLine(D),0); [0,Math.PI].forEach(q => { g.fillStyle = "#fff"; g.beginPath(); g.arc(cx+Math.cos(q)*r*.895,cy,r*.022,0,7); g.fill(); }); }
+/* the whole QR page: name on top, a big code, the link below. For a phone-shaped picture and an A4 poster */
+function qrpage(g,x,y,w,h) { const t = TPL[S.tpl].n, D = view(), c = COL(), u = w/36, low = t === 27 && h/w < 1.6 ? h*.09 : 0; if (low) F2(g,c[2],x,y,w,h); const col = ground(g,x,y+low,w,h,t === 20 ? 1 : 0), cx = x+w/2+u*({33:1.3,38:2.5}[t]||0), W = w-u*({33:9,38:11,3:8}[t]||7), top = y+u*((HD[t]||0)+3.2), bot = y+h-u*((FT[t]||0)+3.4);
+  const s = Math.min(W*({27:.62,14:.8}[t]||.86), (bot-top)*.56); g.fillStyle = col; let b = nameAt(g,cx,top,W,h*.115,.5); if (D.title) { put(g,D.title,cx,b+u*2.7,u*1.7,400,W,.5); b += u*2.7; }
+  const e = bot-u*4.4, qy = t === 27 ? y+low+h*.595-s/2 : Math.min(e-s, Math.max(b+u*2, (b+e-s)/2+u*.4)); tile(g,cx-s/2,qy,s); g.fillStyle = t === 10 ? c[0] : low ? "#fff" : col;
+  put(g,scanLine(D),cx,bot-u*2.4,u*2.1,600,W,.5); put(g,SHOW+D.user,cx,bot,u*1.6,400,W,.5); }
 const cutline = (g,p) => { g.strokeStyle = "#b5bac4"; g.lineWidth = .15; g.stroke(p); };
 /* each file: pages of [width, height, bleed, dots per mm, draw] */
 const FILES = {
   tent: [[210,297,0,11.8,g => { F2(g,"#fff",0,0,210,297); const pg = (y,h) => { g.save(); g.beginPath(); g.rect(0,y,210,h); g.clip(); qrface(g,0,y,210,h,1); g.restore(); };
     g.save(); g.translate(210,252); g.rotate(Math.PI); pg(126,110); g.restore(); pg(126,110);
     [16,126,236].forEach(y => { dash(g,0,y,7,y,"#8a92a0",.25,[1.2,1]); dash(g,203,y,210,y,"#8a92a0",.25,[1.2,1]); }); g.fillStyle = "#5a606b"; put(g,"Glue here",105,9.5,3.6,500,60,.5); put(g,"Fold at the three dotted marks into a triangle. Glue the top strip under this side.",105,266,3.6,500,180,.5); }]],
+  poster: [[210,297,0,11.8,g => qrpage(g,0,0,210,297)]],
   card: [[96,60,3,24,g => face(g,0,0,96,60)],[96,60,3,24,g => qrface(g,0,0,96,60)]],
   sheet: [[210,297,0,11.8,g => { F2(g,"#fff",0,0,210,297); [10,108].forEach(x => { const p = rect(x,12,92,56,3); g.save(); g.clip(p); qrface(g,x,12,92,56); g.restore(); cutline(g,p); }); for (let r=0;r<3;r++) for (let c=0;c<3;c++) { const X = 41+c*64, Y = 107+r*66; badge(g,X,Y,29); const p = new Path2D(); p.arc(X,Y,29,0,7); cutline(g,p); } }]],
 };
@@ -465,7 +474,8 @@ async function pdf(kind) { await prep(); const K = 72/25.4, f = v => v.toFixed(2
     obj(n,`<</Type/Page/Parent 2 0 R/MediaBox ${box}${trim ? `/BleedBox ${box}/TrimBox[${f(b)} ${f(b)} ${f(w*K-b)} ${f(h*K-b)}]` : ""}/Resources<</XObject<</I ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`); obj(n+1,`<</Length ${ops.length}>>stream\n`,ops,"\nendstream"); obj(n+2,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>stream\n`,jpg,"\nendstream"); }
   const xr = len; add(`xref\n0 ${off.length}\n0000000000 65535 f \n${off.slice(1).map(o => String(o).padStart(10,"0") + " 00000 n \n").join("")}trailer<</Size ${off.length}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`); return new Blob(parts,{type:"application/pdf"}); }
 /* pictures for screens */
-const SCENE = {wall:[100,216.7,12.9,(g,w,h) => { const col = ground(g,0,0,w,h,1), D = view(), s = 64, y = h*.47; tile(g,(w-s)/2,y,s); g.fillStyle = col; put(g,scanLine(D),w/2,y+s+9,5,600,w-14,.5); put(g,D.name,w/2,y+s+16,4.4,400,w-14,.5); }],
+const SCENE = {page:[100,195,12.9,(g,w,h) => qrpage(g,0,0,w,h)],
+  wall:[100,216.7,12.9,(g,w,h) => { const col = ground(g,0,0,w,h,1), D = view(), s = 64, y = h*.47; tile(g,(w-s)/2,y,s); g.fillStyle = col; put(g,scanLine(D),w/2,y+s+9,5,600,w-14,.5); put(g,D.name,w/2,y+s+16,4.4,400,w-14,.5); }],
   video:[160,90,12,(g,w,h) => { const col = ground(g,0,0,w,h,1), D = view(), s = 27, x = w-s-8; tile(g,x,8,s); g.fillStyle = col; put(g,D.name,x+s/2,8+s+4.8,3,600,34,.5); if (D.title) put(g,D.title,x+s/2,8+s+8.6,2.3,400,34,.5); }],
   png:[100,100,20,(g,w) => { F2(g,"#fff",0,0,w,w); qrDraw(g,11,11,78); }]};
 async function pict(k) { await prep(); const [w,h,px,draw] = SCENE[k], c = document.createElement("canvas"); c.width = Math.round(w*px); c.height = Math.round(h*px); const g = c.getContext("2d"); g.scale(px,px); draw(g,w,h); return new Promise(r => c.toBlob(r,"image/png")); }
@@ -481,8 +491,9 @@ const sig = () => JSON.stringify(pack()), changed = () => !pub || pub.sig !== si
 /* a QR is only worth printing once the link behind it is online */
 const ready = () => !LIVE || !!pub && pub.slug === slug(S.user).replace(/-$/,"");
 const pubUI = () => { const on = !!pub, ch = changed(), u = A?.user();
-  $("publish").textContent = !on ? "Publish my Tadaa" : ch ? "Publish changes" : "Published"; $("publish").disabled = on && !ch;
-  $("live").hidden = !on; if (on && LIVE) $("opn").href = "/" + pub.slug;
+  $("publish").textContent = !on ? "Publish my Tadaa" : ch ? "Publish changes" : "Published"; $("publish").disabled = false; $("publish").hidden = on && !ch;
+  $("live").hidden = $("opn").hidden = $("opq").hidden = !on; if (on && LIVE) { $("opn").href = "/" + pub.slug; $("opq").href = "/" + pub.slug + "/qr"; }
+  $("qrl").textContent = SHOW + (slug(S.user).replace(/-$/,"") || "yourname") + "/qr"; document.body.toggleAttribute("data-in", !!u);
   $("ln").hidden = !(on && pub.slug !== slug(S.user).replace(/-$/,"")); $("ln").textContent = on ? `Your old link, ${SHOW}${pub.slug}, will keep working too.` : "";
   if (LIVE) $("qn").textContent = ready() ? "Test a printed code with your phone before you print many." : "Publish first. Then your QR code opens your card.";
   $("login").hidden = !!u || !CFG.auth; $("me").hidden = !u; $("reset").hidden = !!u; if (u) { $("me").textContent = (u.email || "?")[0].toUpperCase(); $("acw").textContent = u.email || "Your account"; $("pwd").hidden = !A.hasPassword(); } };
@@ -514,16 +525,19 @@ const show_ = (k, d) => { delete drafts[k]; key = k; S = d.S; pub = d.pub; start
 const online = c => { const s = unpack(c.s), k = S; S = s; const g = sig(); S = k; return {S:s, pub:{slug:c.slug, sig:g}}; };
 const pick = k => { if (k !== key || !started) { stash(); const c = CARDS.find(c => c.id === k); show_(k, drafts[k] || online(c)); } };
 const mine = () => { stash(); const all = [...CARDS.map(c => ({k:c.id, ...online(c), ...(drafts[c.id] ? {S:drafts[c.id].S, late:1} : {}), slug:c.slug})), ...(drafts.new ? [{k:"new", S:drafts.new.S, slug:""}] : [])];
-  $("mine").innerHTML = all.map(c => `<div class="mc1" data-c="${esc(c.k)}"><button type="button" data-do="edit" aria-label="Edit ${esc(c.S.name || "card")}"><span class="clip"><span class="scr" style="display:block"></span></span></button><div><strong>${esc(c.S.name.trim() || "New card")}</strong>${c.slug ? `<a ${LIVE ? `href="/${esc(c.slug)}" target="_blank" rel="noopener"` : ""}>${esc(SHOW + c.slug)}</a>` : `<span class="ad">${esc(SHOW + c.S.user)}</span>`}${!c.slug ? "<em>Not published yet</em>" : c.late ? "<em>Changes not published</em>" : ""}<div class="bs"><button type="button" class="b k" data-do="edit">Edit</button><button type="button" class="b" data-do="share">${c.slug ? "Share" : "Publish"}</button><button type="button" class="icb" data-do="bin" aria-label="Delete ${esc(c.S.name || "card")}">${G.bin}</button></div></div></div>`).join("");
+  $("mine").innerHTML = all.map(c => `<div class="mc1" data-c="${esc(c.k)}"><button type="button" data-do="edit" aria-label="Edit ${esc(c.S.name || "card")}"><span class="clip"><span class="scr" style="display:block"></span></span></button><div><strong>${esc(c.S.name.trim() || "New card")}</strong>${c.slug ? `<a ${LIVE ? `href="/${esc(c.slug)}" target="_blank" rel="noopener"` : `data-do="see"`}>${esc(SHOW + c.slug)}</a><a ${LIVE ? `href="/${esc(c.slug)}/qr" target="_blank" rel="noopener"` : `data-do="seeqr"`}>QR page</a>` : `<span class="ad">${esc(SHOW + c.S.user)}</span>`}${!c.slug ? "<em>Not published yet</em>" : c.late ? "<em>Changes not published</em>" : ""}<div class="bs"><button type="button" class="b k" data-do="edit">Edit</button><button type="button" class="b" data-do="share">${c.slug ? "Share" : "Publish"}</button><button type="button" class="icb" data-do="bin" aria-label="Delete ${esc(c.S.name || "card")}">${G.bin}</button></div></div></div>`).join("");
   $$("#mine .scr").forEach((e,i) => { const c = all[i], k = S; S = c.S; const D = view(); S = k; paint(e, c.S.tpl, c.S.cols[c.S.tpl]||0); e.dataset.n = D.name; e.innerHTML = cardHTML(D, c.S.tpl).replace(/<(\/?)(a|button)\b/g,"<$1span").replace(/ href="[^"]*"/g,""); fitScr(e); }); cut($("mine"));
   $("newc").hidden = all.length >= MAX || !!drafts.new; $("full").textContent = all.length >= MAX ? `You can have ${MAX} cards. Delete one to make room.` : ""; store(); };
 $("mine").onclick = e => { const b = e.target.closest("[data-do]"); if (!b) return; const k = b.closest(".mc1").dataset.c, a = b.dataset.do;
+  if (a.startsWith("see")) { pick(k); go("share"); return peek(a === "seeqr" ? "qr" : "card"); }
   if (a !== "bin") { pick(k); return go(a === "edit" ? "you" : "share"); }
   const c = CARDS.find(c => c.id === k), gone = () => { CARDS = CARDS.filter(x => x.id !== k); delete drafts[k]; if (key === k) { key = "new"; pub = null; started = false; S = blankCard(""); } first(); go("home"); say("Card deleted"); };
   ask("Delete this card?", c ? `${SHOW}${c.slug} goes offline and its QR code stops working.` : "This card isn't published. It will be gone for good.", [["Delete card", async () => { try { if (c) await api("cards/" + k, {method:"DELETE"}); gone(); } catch (e) { say(e.message); } }],["Keep it",null,1]]); };
 $("newc").onclick = () => { $("nwi").value = $("nwe").textContent = ""; $("nwd").showModal(); $("nwi").focus(); };
 $("nwx").onclick = () => $("nwd").close(); $("nwi").oninput = e => { e.target.value = slug(e.target.value); $("nwe").textContent = ""; };
 $("nwf").onsubmit = async e => { e.preventDefault(); $("nwb").disabled = true; const u = await claimed($("nwi"), t => $("nwe").textContent = t); $("nwb").disabled = false; if (!u) return; $("nwd").close(); stash(); show_("new", {S:blankCard(u), pub:null}); go("you"); };
+/* the demo has no real pages to open, so it shows them in the preview */
+const peek = v => { if (innerWidth < 900) go("preview"); flip(v); if (v === "card") reveal($("card")); };
 /* something to show beside the list on a wide screen */
 const first = () => { if (!started && CARDS[0]) { show_(CARDS[0].id, drafts[CARDS[0].id] || online(CARDS[0])); } else sync(); };
 
@@ -555,7 +569,7 @@ const SOUND = "/a/tadaa.mp3"; /* soft piano: one light tap, then one warm chord 
 let AC, clip; const load = async () => SOUND.startsWith("data:") ? Uint8Array.from(atob(SOUND.split(",")[1]), c => c.charCodeAt(0)).buffer : (await fetch(SOUND)).arrayBuffer();
 const ready_ = () => clip ??= load().then(b => new OfflineAudioContext(1,1,44100).decodeAudioData(b)).catch(() => { clip = undefined; });
 const jump = () => { const b = $("brand"); b.classList.remove("go"); void b.offsetWidth; b.classList.add("go"); clearTimeout(b.go); b.go = setTimeout(() => b.classList.remove("go"), 1400); };
-let heard = 0, now_; $("brand").onclick = async () => { if (Date.now() - heard < 500) return; heard = Date.now();
+let heard = 0, now_; $("brand").onclick = async () => { if (A?.user() && document.body.dataset.view !== "home") go("home"); if (Date.now() - heard < 500) return; heard = Date.now();
   try { AC ??= new (window.AudioContext || window.webkitAudioContext)(); const go = AC.state === "running" ? 0 : AC.resume(), b = await ready_(); await go; if (b) { try { now_?.stop(); } catch {} now_ = AC.createBufferSource(); now_.buffer = b; const g = AC.createGain(); g.gain.value = .8; now_.connect(g).connect(AC.destination); now_.start(); } } catch {} jump(); };
 setTimeout(jump, 500); setTimeout(ready_, 1800);
 /* ---------- start ---------- */
