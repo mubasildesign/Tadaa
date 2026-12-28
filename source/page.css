@@ -1,0 +1,5 @@
+/* the page around a published card */
+body{height:100%;overflow:hidden}
+#phone{position:fixed;inset:0;height:100vh;height:100dvh}
+#msg{position:fixed;left:50%;bottom:24px;transform:translate(-50%,90px);background:#15171c;color:#fff;padding:12px 18px;border-radius:12px;font-weight:500;transition:transform .25s;max-width:calc(100vw - 32px);z-index:9;visibility:hidden}#msg.on{transform:translate(-50%,0);visibility:visible}
+.i{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}

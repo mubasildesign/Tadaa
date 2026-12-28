@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tadaa",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": { "directory": "./public" },
+
+  // Cloudflare creates this database by itself on the first deploy
+  "d1_databases": [{ "binding": "DB" }],
+
+  "vars": {
+    // Your own address, for example "https://yourdomain.com". QR codes use it.
+    "SITE_URL": "",
+    // From Firebase: Project settings > General. Both are safe to be public.
+    "FIREBASE_PROJECT_ID": "tadaa-8dfd2",
+    "FIREBASE_API_KEY": "AIzaSyCkJlpUU80L4YiwTL76IR74I7ZFQPBn2dM"
+  },
+
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tadaa</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Put all your links on one beautiful card. Share it with a link or a QR code.">
+<meta name="theme-color" content="#f0f2f4">
+<meta property="og:title" content="Tadaa">
+<meta property="og:description" content="All your links. One tadaa.">
+<meta property="og:image" content="/a/share.png">
+<link rel="icon" href="/a/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/a/icon.png">
+<link rel="stylesheet" href="/a/app.css">
+</head>
+<body data-view="start">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="rg"><circle cx="66" cy="176" r="128" fill="var(--red)"/><circle cx="352" cy="330" r="142" fill="var(--third)"/><circle cx="120" cy="610" r="170" fill="var(--tint)"/><circle cx="300" cy="92" r="42" fill="var(--c)"/></g><linearGradient id="rgs"><stop offset="0" stop-color="#000" stop-opacity=".13"/><stop offset=".16" stop-color="#fff" stop-opacity=".34"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset=".9" stop-color="#000" stop-opacity=".03"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient></defs><path id="arc" d="M12.8 42A29.2 29.2 0 0 1 71.2 42" fill="none"/><path id="arc2" d="M6 42A36 36 0 0 0 78 42" fill="none"/></svg>
+
+<div id="app">
+  <header class="top w"><h1><button type="button" id="brand" aria-label="Tadaa. Play the sound"><svg class="logo" viewBox="0 0 132 42" aria-hidden="true" fill="none" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"><g class="ta" stroke="var(--body)"><path d="M9.5 8V31.5Q9.5 38 16 38M3.5 17.5H16"/><circle cx="31.6" cy="26" r="9.6"/><path d="M41.2 16.4V38.2"/></g><g class="da"><g stroke="var(--body)"><circle cx="59.4" cy="26" r="9.6"/><path d="M69.0 6V38.2"/></g><g stroke="var(--ink)"><g class="e e1"><circle cx="87.2" cy="26" r="9.6" fill="#fff"/><circle class="pu" cx="87.2" cy="26" r="4.2" fill="var(--body)" stroke="none"/><path class="lid" d="M78.2 26.5q9 4.5 18 0" /><path d="M96.8 16.4V38.2"/></g><g class="e e2"><circle cx="115" cy="26" r="9.6" fill="#fff"/><circle class="pu" cx="115" cy="26" r="4.2" fill="var(--body)" stroke="none"/><path class="lid" d="M106 26.5q9 4.5 18 0" /><path d="M124.6 16.4V38.2"/></g></g></g></svg></button></h1><button class="b" id="login" hidden>Log in</button><button class="b" id="prev" data-go="preview">Preview</button><button id="me" data-go="home" aria-label="My cards and account" hidden></button></header>
+  <section id="start" class="w">
+    <h2>All your links. One&nbsp;tadaa.</h2>
+    <div class="seen">Example for <button type="button" id="rs"></button></div>
+  </section>
+  <section id="join" class="w">
+    <div class="claim"><label for="claim" class="host">yourdomain/</label><input id="claim" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="30" placeholder="yourname"></div>
+    <button class="b k" id="blank">Create my card</button>
+    <p class="note" id="jn">Demo only. Nothing goes online yet.</p>
+  </section>
+  <section id="home" class="w"><h2>My cards</h2><div id="mine"></div><button type="button" class="addb" id="newc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New card</button><p class="note" id="full"></p>
+    <h3>Account</h3><div class="grp"><div class="rw"><span class="rb2"><span>Logged in as</span><b id="acw"></b></span></div><button type="button" class="rw" id="pwd">Change password</button><button type="button" class="rw" id="lgo">Log out</button><button type="button" class="rw del" id="del">Delete account</button></div></section>
+  <nav id="steps" class="w" aria-label="Steps"><button data-go="you"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M4 20c0-4 3.5-6 8-6s8 2 8 6"/></svg>You</button><button data-go="links"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Links</button><button data-go="design"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16M11 12v9"/></svg>Design</button><button data-go="share"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h2v2M20 14v3M14 20h3M20 20v.010"/></svg>Share</button></nav>
+
+  <form id="form" class="w" autocomplete="off" novalidate>
+    <section data-step="you" class="t0p"><div class="grp">
+      <label class="rw phr" for="f-photo"><span class="pht"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg><img id="ph" alt="" hidden></span><span class="rb2"><b id="phl">Add a photo</b><span id="phn"></span></span><button type="button" class="lnk" id="phx" hidden>Remove</button></label>
+      <button type="button" class="rw" id="pw"></button>
+      <label class="rw"><span class="rb2"><span>Name</span><input id="f-name" data-k="name" maxlength="40" autocomplete="name"></span></label><p class="err" id="e-name"></p>
+      <label class="rw"><span class="rb2"><span>Title</span><input id="f-title" data-k="title" maxlength="60"></span></label>
+      </div><input type="file" id="f-photo" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></section>
+    <section data-step="you"><h2>Contact buttons</h2><div class="grp">
+      <label class="rw"><span class="ri" data-g="Email"></span><span class="rb2"><span>Email</span><input id="f-email" data-k="email" type="email" inputmode="email" placeholder="you@example.com"></span></label><p class="err" id="e-email"></p>
+      <label class="rw"><span class="ri" data-g="Call"></span><span class="rb2"><span>Phone</span><input id="f-phone" data-k="phone" type="tel" placeholder="+ country code"></span></label><p class="err" id="e-phone"></p>
+      <label class="rw"><span class="ri" data-g="WhatsApp"></span><span class="rb2"><span>WhatsApp</span><input id="f-wa" data-k="wa" type="tel" placeholder="+ country code"></span></label><p class="err" id="e-wa"></p>
+      </div><button type="button" class="lnk" id="same" hidden>WhatsApp is the same number</button>
+      <button type="button" class="b k nx" data-go="links">Next</button></section>
+    <section data-step="links" class="t0p"><h2>Links</h2><div class="grp" id="links"></div>
+      <button type="button" class="addb" id="more"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a link</button><p class="note" id="lmax" style="padding:8px 4px 0"></p></section>
+    <section data-step="links"><h2 id="fh">Featured</h2><p class="note" id="fn" style="margin:-4px 4px 10px">Projects, products or a menu. Up to six.</p>
+      <div class="grp" id="fset"><label class="rw"><span class="rb2"><span>Heading</span><input id="f-ftitle" data-k="ftitle" maxlength="24"></span></label><div id="feats" class="fts"></div><label class="rw"><span class="rb2"><span>“See all” link</span><input id="f-all" data-k="all" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="yoursite.com"></span></label><p class="err" id="e-all"></p></div>
+      <button type="button" class="addb" id="addfeat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add an item</button>
+      <button type="button" class="b k nx" data-go="design">Next</button></section>
+    <section data-step="design"><div id="cols" role="group" aria-label="Colours"></div><div class="seg" id="who" role="group" aria-label="Show"></div><div id="tpl"></div>
+      <button type="button" class="b k nx" data-go="share">Next</button></section>
+    <section data-step="share" class="t0p"><div class="grp addr" style="margin-top:14px"><label class="rw"><span class="ri" data-g="Other link"></span><span class="rb2"><span class="host">yourdomain/</span><input id="f-user" data-k="user" maxlength="30" autocapitalize="none" spellcheck="false" aria-label="Your link"></span><button type="button" class="lnk" id="copy" style="padding:0 12px">Copy</button></label><p class="err" id="e-user"></p></div>
+      <button type="button" class="b k nx" id="publish" style="margin-top:12px">Publish my Tadaa</button>
+      <div class="two" id="live" hidden><a class="b" id="opn" target="_blank" rel="noopener">Open card</a><button type="button" class="b" id="shr">Share</button></div><p class="note" id="ln" style="margin:12px 4px 0" hidden></p></section>
+    <section data-step="share"><h2>Use your QR</h2><div class="outs" id="opts"></div><p class="note" id="qn" style="margin:18px 4px 0">These codes open a sample address, <span id="demoaddr"></span>, until the live version. Don’t print them yet.</p></section>
+    <p class="note" data-step="you" id="acct" style="margin:22px 4px"><button type="button" class="tl" id="reset">Start over</button></p>
+  </form>
+
+<div id="stage">
+  <div class="tabs" role="group" aria-label="View"><button data-go="back">Back</button><button data-side="card">Card</button><button data-side="qr">QR</button></div>
+  <div id="phone">
+    <div class="scr" id="card"></div>
+    <div class="scr" id="qr" hidden></div>
+  </div>
+</div>
+</div>
+
+<dialog id="sheet" aria-labelledby="sht"><div class="sh"><h2 id="sht"></h2><button type="button" id="shx" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="gr" id="shg"></div></dialog>
+<dialog id="auth" aria-labelledby="auh"><form id="auf" novalidate><div class="sh"><h2 id="auh"></h2><button type="button" id="aux" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <button type="button" class="b" id="aug">Continue with Google</button><p class="or">or</p>
+  <div class="grp"><label class="rw"><span class="rb2"><span>Email</span><input id="aue" type="email" autocomplete="email" inputmode="email"></span></label><label class="rw" id="aupw"><span class="rb2"><span>Password</span><input id="aup" type="password" minlength="8"></span></label></div>
+  <p class="err" id="aur" role="alert"></p><button class="b k" id="aub"></button><p class="aul"><button type="button" class="tl" id="aut"></button><button type="button" class="tl" id="auz">Forgot password</button></p>
+  <p class="note" id="aun">By continuing you accept the <a href="/terms" target="_blank">terms</a> and <a href="/privacy" target="_blank">privacy policy</a>.</p></form></dialog>
+<dialog id="nwd" aria-labelledby="nwh"><form id="nwf" novalidate><h2 id="nwh">New card</h2><p>Pick a link for it.</p><div class="claim"><label for="nwi" class="host">yourdomain/</label><input id="nwi" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="30" placeholder="yourname-work"></div><p class="err" id="nwe" role="alert"></p><button class="b k" id="nwb">Create card</button><button type="button" class="b" id="nwx">Cancel</button></form></dialog>
+<dialog id="ask" aria-labelledby="ash"><h2 id="ash"></h2><p id="asp"></p><div id="asb"></div></dialog>
+<div id="msg" role="status"></div>
+<script src="/a/app.js"></script>
+</body>
+</html>

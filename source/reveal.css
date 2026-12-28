@@ -1,0 +1,63 @@
+/* ---- the reveal: each card makes its own entrance, once, when it is opened ---- */
+.rv .con,.rv .soc,.rv .fx,.rv .stb{animation:rvu .5s .46s cubic-bezier(.2,.8,.2,1) backwards}
+.rv .soc{animation-delay:.54s}.rv .fx{animation-delay:.62s}.rv .stb{animation-delay:.7s}
+@keyframes rvu{from{opacity:0;transform:translateY(22px)}}
+/* airmail stamp: stamped onto the page */
+.rv.t0 .hero{animation:rv0 .5s cubic-bezier(.3,0,.3,1) backwards}
+@keyframes rv0{0%{opacity:0;transform:scale(1.6) rotate(-8deg)}52%{opacity:1;transform:scale(.97) rotate(.6deg)}74%{transform:scale(1.012)}}
+/* ribbed glass: comes into focus */
+.rv.t20 .hero{animation:rv20 .8s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes rv20{from{opacity:0;filter:blur(24px);transform:scale(1.08)}}
+/* letterpress: pressed into the paper */
+.rv.t21 .hero{animation:rv21 .6s cubic-bezier(.3,0,.2,1) backwards}.rv.t21 .hero .nm,.rv.t21 .hero .role,.rv.t21 .hero .pm{animation:rv21b .3s .28s backwards}
+@keyframes rv21{0%{opacity:0;transform:scale(1.09)}50%{opacity:1;transform:scale(.985)}70%{transform:scale(.985)}}
+@keyframes rv21b{from{opacity:0}}
+/* metal card: turns to face you */
+.rv.t11 .hero{animation:rv11 .75s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes rv11{from{transform:perspective(900px) rotateY(92deg) scale(.9)}60%{transform:perspective(900px) rotateY(-7deg)}}
+/* design file: drawn out from the corner */
+.rv.t31 .hero{animation:rv31 .62s cubic-bezier(.6,0,.2,1) backwards}
+@keyframes rv31{from{clip-path:inset(0 100% 100% 0)}to{clip-path:inset(0 0 0 0)}}
+/* code editor: typed line by line */
+.rv.t30 .ln{animation:rv21b .01s backwards}.rv.t30 .ln:nth-of-type(2){animation-delay:.12s}.rv.t30 .ln:nth-of-type(3){animation-delay:.22s}.rv.t30 .ln:nth-of-type(n+4){animation-delay:.82s}
+.rv.t30 .hero .nm{animation:rv30 .55s .24s steps(13) backwards}
+@keyframes rv30{from{clip-path:inset(0 100% 0 -20%)}to{clip-path:inset(0 -20% 0 -20%)}}
+/* swatch fan: fans open */
+.rv.t37 .sf{animation:fan 9s 1.2s cubic-bezier(.4,0,.2,1) infinite,rv37 .85s cubic-bezier(.3,1.25,.4,1) backwards}
+@keyframes rv37{from{transform:rotate(-6deg)}to{transform:rotate(var(--r))}}
+/* swing tag: drops in and swings */
+.rv.t38 .hero{transform-origin:50% 0;animation:rv38 1.15s ease-out backwards}
+@keyframes rv38{0%{transform:translateY(-105%) rotate(-12deg)}32%{transform:rotate(8deg)}52%{transform:rotate(-5deg)}72%{transform:rotate(2.6deg)}88%{transform:rotate(-1deg)}}
+/* prescription pad: the top sheet flips away */
+.rv.t32 .hero::after{content:"";position:absolute;inset:0;z-index:5;transform-origin:50% 0;border-radius:3px;background:repeating-linear-gradient(#0000 0 27px,var(--tint) 27px 28px) 0 34px,#fff;box-shadow:0 2px 8px #0002;animation:rv32 .75s .12s cubic-bezier(.5,0,.3,1) both}
+@keyframes rv32{60%{opacity:1}to{opacity:0;transform:perspective(900px) translateY(-12%) rotateX(98deg)}}
+/* exercise book: opens from the spine */
+.rv.t33 .hero{transform-origin:0 50%;animation:rv33 .7s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes rv33{from{transform:perspective(1100px) rotateY(-96deg)}}
+/* film roll: winds on */
+.rv.t35 .hero{animation:rv35 .75s cubic-bezier(.2,.9,.3,1) backwards}
+@keyframes rv35{from{transform:translateX(-112%) rotate(-5deg)}70%{transform:translateX(2%)}}
+/* vinyl: slides out of its sleeve */
+.rv.t27 .dk{animation:rv27 .95s cubic-bezier(.25,.8,.3,1) backwards}
+@keyframes rv27{from{transform:translateX(-30%) rotate(-150deg)}}
+/* poster: unrolls */
+.rv.t14 .hero{animation:rv14 .75s cubic-bezier(.4,0,.15,1) backwards}
+@keyframes rv14{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+/* event badge: drops on its lanyard */
+.rv.t10 .cd{transform-origin:50% 0;animation:rv10 1.05s ease-out backwards}.rv.t10 :is(.con,.soc,.fx){animation:none}
+@keyframes rv10{0%{transform:translateY(-104%) rotate(5deg)}38%{transform:translateY(1.5%) rotate(-3deg)}58%{transform:rotate(1.8deg)}78%{transform:rotate(-.8deg)}}
+/* boarding pass: printed out */
+.rv.t1 .cd{animation:rv1 1s steps(16) backwards}.rv.t1 :is(.con,.soc,.fx){animation:none}
+@keyframes rv1{from{transform:translateY(-102%)}}
+/* collector card: flips over, foil and all */
+.rv.t9 .hero{animation:foil 9s ease-in-out infinite alternate,rv9 .7s cubic-bezier(.2,.9,.3,1) backwards}
+@keyframes rv9{from{transform:perspective(800px) rotateY(-95deg) scale(.82)}65%{transform:perspective(800px) rotateY(9deg) scale(1.02)}}
+/* cassette: clicks into the deck */
+.rv.t3 .hero{animation:rv3 .6s cubic-bezier(.4,0,.3,1) backwards}
+@keyframes rv3{0%{transform:translateY(-112%)}62%{transform:translateY(2.5%)}80%{transform:translateY(-.8%)}}
+/* seed packet: grows */
+.rv.t7 .hero{transform-origin:50% 100%;animation:rv7 .6s cubic-bezier(.2,1.2,.4,1) backwards}.rv.t7 .hero .deco{transform-origin:55% 100%;animation:rv7b .9s .25s cubic-bezier(.2,1.1,.4,1) backwards}
+@keyframes rv7{from{opacity:0;transform:scale(.7)}}@keyframes rv7b{from{transform:scale(.4,0)}}
+/* matchbox: slides open, match lights */
+.rv.t6 .hero{animation:rv6 .55s cubic-bezier(.3,.9,.3,1) backwards}.rv.t6 .hero .flm{animation:rv6b .4s .6s cubic-bezier(.3,1.5,.5,1) backwards;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes rv6{from{transform:translateX(-106%)}70%{transform:translateX(1.8%)}}@keyframes rv6b{from{transform:scale(0)}}
