@@ -606,3 +606,4 @@ a.st:active,button.st:active{transform:translateY(-4px) rotate(-2deg);z-index:2}
 .act .st:first-child .f{background:var(--red);color:#fff}
 #msg{position:fixed;left:50%;bottom:calc(13px + env(safe-area-inset-bottom));transform:translate(-50%,12px);opacity:0;visibility:hidden;background:var(--body);color:#fff;padding:11px 18px;border-radius:12px;transition:transform .2s,opacity .2s,visibility .2s;width:max-content;max-width:90vw;text-align:center;z-index:99}
 #msg.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+.stb{color:var(--ink)!important}

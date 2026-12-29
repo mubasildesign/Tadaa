@@ -1,6 +1,6 @@
 let show = -1; /* on the start page: which person is on display */
 function render() { const demo = show >= 0, W = demo ? WHO[show % WHO.length] : 0, t = demo ? idx(W.best[Math.floor(show/WHO.length) % W.best.length]) : S.tpl, D = demo ? W.ex : view();
-  let c; for (const id of ["card","qr"]) { const e = $(id); c = paint(e, t, demo ? 0 : S.cols[t]||0); e.dataset.n = D.name; } $("phone").style.background = c[2];
+  let c; for (const id of ["card","qr"]) { const e = $(id); c = paint(e, t, demo ? show*5 % 6 : S.cols[t]||0); e.dataset.n = D.name; } $("phone").style.background = c[2];
   draw("card", cardHTML(D,t)); draw("qr", qrHTML(D,t) + `<!--${c[0]}${addr()}-->`); drawQR(TPL[t].n,c); fit();
   $("same").hidden = !telOk(S.phone) || S.wa === S.phone; if ($("demoaddr")) $("demoaddr").textContent = addr().replace("https://",""); }
 
@@ -72,8 +72,8 @@ $("phx").onclick = e => { e.preventDefault(); e.stopPropagation(); S.photo = "";
 let timer; const say = t => { $("msg").textContent = t; $("msg").classList.add("on"); clearTimeout(timer); timer = setTimeout(() => $("msg").classList.remove("on"), 2800); };
 let side = "card", step = "you"; const STEPS = ["you","links","design","share"];
 /* on a phone the design and share steps keep a scaled, live card on screen; Preview opens it full size */
-const go = v => { if (v === "start" && A?.user()) v = "home"; if (v === "edit" || v === "back") v = step; if (v === "preview" && innerWidth >= 900) v = step; const was = document.body.dataset.view; if (STEPS.includes(v)) { step = v; side = v === "share" ? "qr" : "card"; } if (["start","home","account"].includes(v)) side = "card";
-  document.body.dataset.view = v; $$("[data-step]").forEach(e => e.hidden = e.dataset.step !== step);
+const go = v => { if (v === "start" && A?.user()) v = "home"; if (v === "edit") v = step; if (v === "preview" && innerWidth >= 900) v = step; const was = document.body.dataset.view; if (STEPS.includes(v)) { step = v; side = v === "share" ? "qr" : "card"; } if (["start","home","account"].includes(v)) side = "card";
+  document.body.dataset.view = v; track(v); $$("[data-step]").forEach(e => e.hidden = e.dataset.step !== step);
   if (v === "start") { $("fresh").hidden = started; $("cont").hidden = !started; }
   const sh = v === "start" ? Math.max(330, Math.min(520, innerHeight - 400)) : v === "share" ? Math.max(250, innerHeight - 440) : Math.max(230, innerHeight*.4), zc = Math.min(1,(innerWidth - 56)/408), z = v === "start" ? zc*.86 : (sh - 24)/738; $("stage").style.cssText = `--sh:${sh}px;--z:${z}`;
   $("card").hidden = side !== "card"; $("qr").hidden = side !== "qr";
@@ -81,6 +81,12 @@ const go = v => { if (v === "start" && A?.user()) v = "home"; if (v === "edit" |
 $$("[data-side]").forEach(b => b.onclick = () => { side = b.dataset.side; $("card").hidden = side !== "card"; $("qr").hidden = side !== "qr"; $$("[data-side]").forEach(x => x.setAttribute("aria-pressed", x === b)); cut(document); fit(); if (side === "card") reveal($("card")); });
 let spin; const cycle = on => { clearInterval(spin); if (!on) { if (show >= 0) { show = -1; render(); } return; } if (show < 0) { show = 0; render(); } if (!S.who && !matchMedia("(prefers-reduced-motion:reduce)").matches) spin = setInterval(() => { show++; render(); reveal($("card")); }, 3400); };
 $$("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+/* the phone's own back button walks back through the screens: preview, step, then My cards. trail is what lies on top of My cards (or the landing page), held is the one browser entry that stands for it */
+let trail = [], held = false, skip = 0;
+const track = v => { if (v === "start" || v === "home") trail = []; else { const i = trail.indexOf(v); i < 0 ? trail.push(v) : trail.length = i + 1; } try { if (trail.length && !held) { history.pushState({tadaa:1}, ""); held = true; } else if (!trail.length && held) { held = false; skip++; history.back(); } } catch {} };
+const unwind = () => { trail.pop(); go(trail[trail.length-1] || "start"); };
+$("unw").onclick = unwind;
+addEventListener("popstate", () => { if (skip) return void skip--; if (!held) return; held = false; const d = $$("dialog[open]").pop(); if (d) { d.close(); return track(document.body.dataset.view); } unwind(); });
 let ww = 0; addEventListener("resize", () => { if (ww !== innerWidth) { ww = innerWidth; go(document.body.dataset.view); } });
 const begin = s => { S = s; started = true; open = -1; sync(); step = "you"; go("you"); };
 $("claim").oninput = e => e.target.value = slug(e.target.value);
@@ -130,14 +136,28 @@ const TURN = [["health","developer","music","shop","freelancer","photo"].map(k =
 const as = (s, fn) => { const keep = S; S = s; try { return fn(); } finally { S = keep; } }, onStart = () => document.body.dataset.view === "start";
 const turn = async (n, move) => { const [kind, k] = TURN[n][at[n]], w = WHO.find(w => w.k === k), t = idx(w.best[0]);
   if (!n) { const el = $("us1"), box = el.closest(".lth"); box.style.setProperty("--k", box.offsetWidth/390); await document.fonts.load(`${TPL[t].font[1]} 40px "${TPL[t].font[0]}"`).catch(() => {}); if (!onStart()) return; paint(el,t,0); el.dataset.n = w.ex.name; el.innerHTML = cardHTML(w.ex,t).replace(/<(\/?)(a|button)\b/g,"<$1span").replace(/ href="[^"]*"/g,""); fitScr(el); cut(el.parentNode); return move && reveal(el); }
-  const c = $("us" + (n+1)), s = {...blankCard(""), who:k, tpl:t, cols:{}}; await as(s, prep); if (!onStart()) return;
+  const c = $("us" + (n+1)), s = {...blankCard(""), who:k, tpl:t, cols:{}, home:1}; await as(s, prep); if (!onStart()) return;
   const go = (a, b, ms, ease) => c.animate([a,b], {duration:ms, easing:ease, fill:"both"}).finished.catch(() => {}), none = {transform:"none", opacity:1};
   if (move) await go(none, n === 1 ? {transform:"translateX(-70%)", opacity:0} : {transform:"translateY(-60%) rotate(-7deg)", opacity:0}, 260, "cubic-bezier(.5,0,.8,.4)");
   const g = c.getContext("2d"); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,600,450); g.scale(5,5); as(s, () => MOCK[kind](g));
   if (move) go(n === 1 ? {transform:"translateX(70%)", opacity:0} : {transform:"translateY(65%) rotate(8deg)", opacity:0}, none, 520, "cubic-bezier(.2,1.15,.4,1)"); };
-let landed = 0, inView = false, beat = 0; const landing = async () => { if (landed) return; landed = 1; for (const n of [0,1,2]) await turn(n); if (!onStart()) landed = 0; };
-new IntersectionObserver(([x]) => inView = x.isIntersecting, {threshold:.25}).observe($("uses"));
+/* how it works, in three pictures: the form, the QR, their phone. The same person moves left to right, then the next one starts */
+const CAST = ["founder","music","shop","designer","health","photo"]; let landed = 0, seeHow = false, hb = 0, hi = 0, inView = false, beat = 0;
+const nap = ms => new Promise(r => setTimeout(r, ms)), sizeHow = () => { const b = $("hwa").closest(".lth"); b.style.setProperty("--k", b.clientWidth/390); }; new ResizeObserver(sizeHow).observe($("steps4"));
+const how = async (k, move) => { const w = WHO.find(w => w.k === k), t = idx(w.best[0]), T = TPL[t], el = $("hwa"), s = {...blankCard(""), who:k, tpl:t, cols:{}, home:1 /* these codes open Tadaa, as the people aren't real */};
+  await document.fonts.load(`${T.font[1]} 40px "${T.font[0]}"`).catch(() => {}); await as(s, prep); if (!onStart()) return;
+  const swap = async (e, fn) => { if (!move) return fn(); await e.animate([{opacity:1},{opacity:0}], {duration:170, fill:"forwards"}).finished.catch(() => {}); fn(); e.getAnimations().forEach(a => a.cancel()); e.animate([{opacity:0},{opacity:1}], {duration:260}); };
+  await swap($("hwf"), () => $("hwf").innerHTML = `<p><small>Name</small>${esc(w.ex.name)}</p>${w.ex.links.slice(0,2).map(l => `<p class="tdln"><i>${G[l.k]}</i>${esc(l.label || l.k)}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></p>`).join("")}<div>${T.cols.slice(0,6).map((c,i) => `<u class="${i ? "" : "on"}" style="background:linear-gradient(135deg,${c[1]} 50%,${T.n === 30 || T.n === 11 ? c[3] : c[0]} 50%)"></u>`).join("")}</div>`);
+  if (move) await nap(450); if (!onStart()) return;
+  await swap($("hwq").closest(".tdqr"), () => { as(s, () => { const g = $("hwq").getContext("2d"); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,700,1365); g.scale(7,7); SCENE.page[3](g,100,195); }); $("hwu").innerHTML = `${G.Website}<span><b>${esc(SHOW.slice(0,-1))}</b>/${esc(w.ex.user)}</span>`; });
+  if (move) { await nap(450); const q = $("steps4"); q.classList.remove("go"); void q.offsetWidth; q.classList.add("go"); await nap(1150); } if (!onStart()) return;
+  paint(el,t,0); el.dataset.n = w.ex.name; el.innerHTML = cardHTML(w.ex,t).replace(/<(\/?)(a|button)\b/g,"<$1span").replace(/ href="[^"]*"/g,""); sizeHow(); fitScr(el); cut(el.parentNode); if (move) reveal(el); };
+new IntersectionObserver(([x]) => { seeHow = x.isIntersecting; hb = 0; }, {threshold:.3}).observe($("steps4")); new IntersectionObserver(([x]) => inView = x.isIntersecting, {threshold:.25}).observe($("uses"));
+setInterval(() => { if (!seeHow || !onStart() || document.hidden || still.matches || !landed || ++hb < 6) return; hb = 0; hi = (hi+1) % CAST.length; how(CAST[hi], 1); }, 1000);
 setInterval(() => { if (!inView || !onStart() || document.hidden || still.matches || !landed) return; const n = beat++ % 3; at[n] = (at[n]+1) % TURN[n].length; turn(n, 1); }, 1150);
+/* on a computer the phone is always drawn at its real size, then shrunk to fit the screen, so nothing on the card gets cut */
+const fitPhone = () => $("phone").style.setProperty("--pz", Math.min(1, (Math.max(660, Math.min(innerHeight, 880)) - 142)/760)); addEventListener("resize", fitPhone); fitPhone();
+const landing = async () => { if (landed) return; landed = 1; await how(CAST[hi]); for (const n of [0,1,2]) await turn(n); if (!onStart()) landed = 0; };
 
 /* ---------- start ---------- */
 const boot = d => { try { d ||= JSON.parse(localStorage.getItem("tadaa-1") || localStorage.getItem("onepeek-1")); } catch {} if (d?.S) { S = {...blankCard(""), ...d.S}; if (!TPL[S.tpl]) S.tpl = 0; if (S.who) mode = "best"; started = d.started; uid = d.uid || ""; pub = d.pub || null; key = d.key || "new"; drafts = d.drafts || {}; CARDS = d.CARDS || []; } sync(); go(uid ? "home" : started ? "you" : "start"); Promise.all(TPL.map(T => document.fonts.load(`${T.font[2]||""} ${T.font[1]} 40px "${T.font[0]}"`))).then(() => { fit(); thumbs(); if (document.body.dataset.view === "start") landing(); }); };

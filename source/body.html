@@ -13,7 +13,7 @@
     <div id="fresh"><div class="claim"><label for="claim" class="host">tadaa.mubasil.me/</label><input id="claim" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="30" placeholder="yourname"></div>
     <button class="b k" id="blank">Create my card</button></div>
     <button class="b k" id="cont" data-go="you" hidden>Continue my card</button>
-    <p class="note" id="jn">Demo only. Nothing goes online yet.</p>
+    <p class="note" id="jn">Free and open source. No login until you publish.</p>
   </section>
   <section id="home" class="w"><h2>My cards</h2><div id="mine"></div><button type="button" class="addb" id="newc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New card</button><p class="note" id="full"></p></section>
   <section id="account" class="w"><h2>Account</h2><div class="grp"><div class="rw"><span class="rb2"><span>Logged in as</span><b id="acw"></b></span></div><button type="button" class="rw" id="pwd">Change password</button><button type="button" class="rw" id="lgo">Log out</button><button type="button" class="rw del" id="del">Delete account</button></div></section>
@@ -44,25 +44,34 @@
       <div class="rw"><span class="rb2"><span>QR page link</span><span class="adl"><b id="qrl"></b></span></span><button type="button" class="lnk" id="copyq">Copy</button><a class="opn" id="opq" target="_blank" rel="noopener" aria-label="Open QR page" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 17 7M9 7h8v8"/></svg></a></div></div>
       <button type="button" class="b k nx" id="publish" style="margin-top:12px">Publish my Tadaa</button>
       <div class="two" id="live" hidden><button type="button" class="b" id="shr">Share card</button><button type="button" class="b" data-go="home">My cards</button></div><p class="note" id="ln" style="margin:12px 4px 0" hidden></p></section>
-    <section data-step="share"><h2>Use your QR</h2><div class="outs" id="opts"></div><p class="note" id="qn" style="margin:18px 4px 0">These codes open a sample address, <span id="demoaddr"></span>, until the live version. Don’t print them yet.</p></section>
+    <section data-step="share"><h2>Use your QR</h2><div class="outs" id="opts"></div><p class="note" id="qn" style="margin:18px 4px 0"></p></section>
     <p class="note" data-step="you" id="acct" style="margin:22px 4px"><button type="button" class="txl" id="reset">Start over</button></p>
   </form>
 
 <div id="stage">
-  <div class="tabs" role="group" aria-label="View"><button data-go="back">Back</button><button data-side="card">Card</button><button data-side="qr">QR</button></div>
+  <div class="tabs" role="group" aria-label="View"><button type="button" id="unw">Back</button><button data-side="card">Card</button><button data-side="qr">QR</button></div>
   <div id="phone">
     <div class="scr" id="card"></div>
     <div class="scr" id="qr" hidden></div>
   </div>
 </div>
 </div>
+<section id="how"><div>
+  <div class="top"><h2>How it works</h2><p>A Tadaa is one page with your contact details and links, designed like a card. You share it with a link or a QR code.</p></div>
+  <ol id="steps4">
+    <li><div class="tdvis"><div id="hwf" class="tdbox"></div></div><span class="tdto" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12.500 6l6 6-6 6"/></svg></span><h3><span>1</span>Make your card</h3><p>Add your details and pick a design.</p></li>
+    <li><div class="tdvis tdqr tdcut"><span id="hwu"></span><span class="lth"><canvas id="hwq" width="700" height="1365" aria-hidden="true"></canvas><i class="tdbeam"></i></span></div><span class="tdto" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12.500 6l6 6-6 6"/></svg></span><h3><span>2</span>Publish and share</h3><p>Log in once. Your link and QR code go live.</p></li>
+    <li><div class="tdvis tdcut"><span class="lth"><span class="clip"><span class="scr" id="hwa" style="display:block"></span></span></span></div><span class="tdto" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12.500 6l6 6-6 6"/></svg></span><h3><span>3</span>They open it</h3><p>On any phone or laptop, with no app. They save your contact.</p></li>
+    <li><div class="tdvis"><div class="tdbox tdst" aria-hidden="true"><dl><div><dt>Scans</dt><dd>65</dd></div><div><dt>Opens</dt><dd>63</dd></div></dl><div class="tdbars"><i style="--h:18%;--d:0ms"></i><i style="--h:30%;--d:35ms"></i><i style="--h:24%;--d:70ms"></i><i style="--h:46%;--d:105ms"></i><i style="--h:38%;--d:140ms"></i><i style="--h:62%;--d:175ms"></i><i style="--h:50%;--d:210ms"></i><i style="--h:74%;--d:245ms"></i><i style="--h:58%;--d:280ms"></i><i style="--h:92%;--d:315ms"></i></div></div></div><h3><span>4</span>See your visits</h3><p>Scans, link opens and what people tapped.</p></li>
+  </ol>
+</div></section>
 <section id="show">
-  <div id="why"><h2>It started 20&nbsp;minutes before an&nbsp;event</h2><div><p>I’m a designer, and I was about to leave for a design community event when I had an idea: one digital card, made like a postage stamp, for all my links: social accounts, portfolio, highlighted projects, email and contact. I built it, put it online and went.</p><p>If I’d had more time, I would have printed small cards with a QR code to give people there.</p><p>After the event, I kept going. The moment a card opens felt like an announcement. Tadaa! That gave me the name, and I turned my one card into a tool for everyone.</p><p>Now you can put all your links in one place and pick a design that suits you, whether you’re a founder, designer, developer, musician, doctor, shop or anyone else. And the printed cards I didn’t have time for? Yours come ready to print, with your QR code. It’s still an experiment of mine, so have a play.</p></div></div>
   <div id="uses">
     <div><span class="us"><span class="lth"><span class="clip"><span class="scr" id="us1" style="display:block"></span></span></span></span><h3>Send it</h3><p>One link for your bio, email or chat.</p></div>
     <div><span class="us"><canvas id="us2" width="600" height="450" aria-hidden="true"></canvas></span><h3>Show it</h3><p>Open your QR page when you meet someone.</p></div>
     <div><span class="us"><canvas id="us3" width="600" height="450" aria-hidden="true"></canvas></span><h3>Print it</h3><p>Table stands, business cards, stickers and posters.</p></div>
   </div>
+  <div id="why"><h2>It started 20&nbsp;minutes before an&nbsp;event</h2><div><p>I’m a designer, and I was about to leave for a design community event when I had an idea: one digital card, made like a postage stamp, for all my links: social accounts, portfolio, highlighted projects, email and contact. I built it, put it online and went.</p><p>It’s made for the phone, because that’s what we always carry. Show your QR code, someone scans it, and your card opens on their screen. If I’d had more time, I would have printed small cards with the QR code to give people too.</p><p>After the event, I kept going. The moment a card opens felt like an announcement. Tadaa! That gave me the name, and I turned my one card into a tool for everyone.</p><p>Now you can put all your links in one place and pick a design that suits you, whether you’re a founder, designer, developer, musician, doctor, shop or anyone else. And the printed cards I didn’t have time for? Yours come ready to print, with your QR code. It’s still an experiment of mine, so have a play.</p></div></div>
 </section>
 <footer id="foot"><button type="button" id="peek" aria-label="Play the tadaa sound"><svg viewBox="0 0 400 110" aria-hidden="true"><g class="big"><circle cx="101" cy="104" r="96" fill="#fff"/><g class="mv"><circle class="pu" cx="101" cy="92" r="41"/></g></g><g class="big"><circle cx="299" cy="104" r="96" fill="#fff"/><g class="mv"><circle class="pu" cx="299" cy="92" r="41"/></g></g></svg></button><div id="fbar"><div id="flogo" class="wl"></div><p class="leg"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></p><p>Made with wide eyes by <a href="https://mubasil.me" target="_blank" rel="noopener">Mubasil</a></p></div></footer>
 
@@ -73,5 +82,6 @@
   <p class="err" id="aur" role="alert"></p><button class="b k" id="aub"></button><p class="aul"><button type="button" class="txl" id="aut"></button><button type="button" class="txl" id="auz">Forgot password</button></p>
   <p class="note" id="aun">By continuing, you confirm you’re 18 or over and accept the <a href="/terms" target="_blank">terms</a> and <a href="/privacy" target="_blank">privacy policy</a>.</p></form></dialog>
 <dialog id="nwd" aria-labelledby="nwh"><form id="nwf" novalidate><h2 id="nwh">New card</h2><p>Pick a link for it.</p><div class="claim"><label for="nwi" class="host">tadaa.mubasil.me/</label><input id="nwi" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="30" placeholder="yourname-work"></div><p class="err" id="nwe" role="alert"></p><button class="b k" id="nwb">Create card</button><button type="button" class="b" id="nwx">Cancel</button></form></dialog>
+<dialog id="stat" aria-labelledby="sth"><div class="sh"><h2 id="sth">Visits</h2><button type="button" id="stx" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="stb"></div></dialog>
 <dialog id="ask" aria-labelledby="ash"><h2 id="ash"></h2><p id="asp"></p><div id="asb"></div></dialog>
 <div id="msg" role="status"></div>

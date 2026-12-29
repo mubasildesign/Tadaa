@@ -65,8 +65,32 @@ Print QR codes only after `tadaa.mubasil.me` opens the site.
 - Every card has two links: `/name` for the card and `/name/qr` for its QR page, handy to keep open on a phone.
 - A deleted account's link names stay reserved, so an old QR code never opens a stranger's card.
 - Cards ask search engines not to list them, because they hold phone numbers. To change that, remove the `robots` tag in `src/worker.js`.
-- To take a card down: **Storage & databases > D1 > tadaa > Console**, then
-  `UPDATE tadaa_cards SET blocked = 1 WHERE slug = 'name';`
+
+## Visits
+
+- Each published card counts QR scans, link opens and button taps. People see their own numbers under each card on **My cards**.
+- QR codes carry a small `?q` at the end of the address. That is how a scan is told apart from a plain link. QR codes downloaded before this was added still work, but count as link opens.
+- Only daily totals are saved (`tadaa_stats`), never who the visitor was. A visit counts once until the visitor closes the tab. The maker's own visits don't count on the device where they are logged in.
+- Each visit uses two server requests and each button tap one more. The free plan has 100,000 a day.
+
+## Your private console
+
+It lists who has an account and how many cards they made, and lets you pause or remove them. It never shows what is on a card. It does not exist until you add both of these.
+
+In Cloudflare, open your Pages project > **Settings > Variables and Secrets**. For **Production**, add two items of type **Secret**:
+
+| Name | Value |
+| --- | --- |
+| `ADMIN_PATH` | A hard-to-guess address, 8 to 60 letters, numbers or dashes. For example `desk-` followed by random letters. |
+| `ADMIN_PASSWORD` | A long password you use nowhere else, at least 12 characters. |
+
+Then redeploy, and open `tadaa.mubasil.me/` followed by your `ADMIN_PATH`.
+
+- Keep both out of GitHub. If you forget or leak one, change it in Cloudflare and redeploy. A new password logs everyone out.
+- Five wrong passwords from one place means a 15 minute wait. A login lasts 8 hours.
+- **Pause** takes a person's cards offline and stops them publishing. **Resume** brings the cards back.
+- **Remove** deletes their cards for good and keeps only a random account ID, so that account can't publish again. Their login itself lives in Firebase, so delete it there too: **Authentication > Users**.
+- People who logged in before the console existed and never made a card show up after their next login.
 
 ## Photos
 
@@ -85,3 +109,9 @@ After editing `source/` or `src/`, run `npm install` once, then `npm run build`,
 Useful places: designs and colours in `source/core.js` (`TPL`), roles and example people in `source/core.js` (`WHO`), the logo sound is `public/a/tadaa.mp3` (swap in any short clip with the same name; the eyes open at 0.27 seconds), entrances in `source/reveal.css`, brand colours at the top of `source/base.css` (`--ink` wine, `--tint` light wine), wording in `source/body.html`.
 
 QR codes use [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT). The logo sound uses edited piano recordings from [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). Keep the credit in `source/terms.html` while you use it. Fonts are from Google Fonts under open licences.
+
+## License
+
+The code is open source under the MIT license (see `LICENSE`). A few parts have their own terms: the fonts (SIL Open Font License), qrcode-generator (MIT, Kazuhiko Arase) and the piano sound (CC BY 3.0, credited in the terms page).
+
+The two Firebase values in `src/worker.js` are safe to be public. `ADMIN_PATH` and `ADMIN_PASSWORD` are not, so they live only in Cloudflare, never in this repository.
