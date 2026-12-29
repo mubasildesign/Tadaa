@@ -70,7 +70,7 @@ const arrived = async quiet => { const next = after; after = null; let r; try { 
   if (next) { sync(); return next(); } first(); go("home"); if (!quiet) say(CARDS.length ? "Welcome back" : "You're in"); };
 
 /* publish */
-const share11 = async () => { await prep(); const c = document.createElement("canvas"); c.width = 1200; c.height = 630; const g = c.getContext("2d"); g.scale(12,12); face(g,0,0,100,52.5); return c.toDataURL("image/jpeg",.84); };
+const share11 = async () => { await prep(); const c = document.createElement("canvas"); c.width = 1000; c.height = 525; const g = c.getContext("2d"); g.scale(10,10); face(g,0,0,100,52.5); return c.toDataURL("image/jpeg",.7); };
 const publishLive = async () => { if (!CFG.auth) return say("Accounts aren't set up on this site yet"); if (!A?.user()) return openAuth("Save your card", true, publishLive);
   if (key === "new" && CARDS.length >= MAX) { go("home"); return ask(`You already have ${MAX} cards`, "Your new one is saved here. Delete a card to make room, then publish it.", [["OK",null,1]]); }
   $("publish").disabled = true; $("publish").textContent = "Publishing";

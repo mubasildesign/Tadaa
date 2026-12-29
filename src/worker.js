@@ -1,16 +1,23 @@
-// Tadaa on Cloudflare Workers.
+// The server for Tadaa. "npm run build" copies it to public/_worker.js, which is what Cloudflare Pages runs.
 //   /            the tool (static, from public/)
 //   /name        a published card        /name/qr    its QR page
 //   /name.vcf    save contact            /og/name.jpg  picture for link previews
 //   /api/*       config, free, cards, me
+const SETTINGS = {
+  SITE_URL: "https://tadaa.mubasil.me", // QR codes use this address
+  FIREBASE_PROJECT_ID: "tadaa-8dfd2", // both Firebase values are safe to be public
+  FIREBASE_API_KEY: "AIzaSyCkJlpUU80L4YiwTL76IR74I7ZFQPBn2dM",
+};
+const STATIC = /^\/(?:$|a\/|privacy$|terms$|favicon\.ico$)/;
 const RESERVED = new Set("a api og qr app admin login logout signup account settings privacy terms about help support contact pricing blog home index www mail static assets public card cards tadaa null undefined robots favicon sitemap".split(" "));
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$/;
 const MAX_CARDS = 3; // cards per login
 const MAX_LINKS_OWNED = 10; // link names per login, old ones included (they keep redirecting)
 
 export default {
-  async fetch(req, env, ctx) {
-    try { return await route(req, env, ctx); }
+  async fetch(req, env) {
+    env = { ...SETTINGS, ...env };
+    try { return await route(req, env); }
     catch (e) { if (e instanceof Oops) return json({ error: e.message }, e.status); console.error(e); return new URL(req.url).pathname.startsWith("/api/") ? json({ error: "Something went wrong. Please try again" }, 500) : page("Something went wrong", "Please try again in a moment.", 500); }
   },
 };
@@ -18,6 +25,8 @@ class Oops extends Error { constructor(status, m) { super(m); this.status = stat
 
 async function route(req, env) {
   const url = new URL(req.url), path = decodeURIComponent(url.pathname).replace(/\/+$/, "") || "/", site = (env.SITE_URL || url.origin).replace(/\/+$/, "") + "/";
+  if (STATIC.test(path) && env.ASSETS) return env.ASSETS.fetch(req);
+  if (!env.DB && path !== "/robots.txt") { const t = "The database isn't connected yet. In Cloudflare, add a D1 binding named DB, then redeploy."; return path.startsWith("/api/") ? json({ error: t }, 503) : page("Almost there", t, 503); }
   if (path.startsWith("/api/")) return api(path.slice(5), req, env, url, site);
   if (req.method !== "GET" && req.method !== "HEAD") return new Response("Not allowed", { status: 405 });
   if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /api/\n");
@@ -133,7 +142,7 @@ const head = (title, bg) => `<!DOCTYPE html><html lang="en"><head><meta charset=
 function card(r, site, qr) {
   const d = r.card, desc = d.title || "All my links on one card", data = JSON.stringify({ card: d, site }).replace(/</g, "\\u003c");
   const plain = d.links.map(l => `<p><a href="${esc(l.href)}">${esc(l.label || l.k)}</a></p>`).join("");
-  return html(`${head(d.name + (d.title ? " · " + d.title : ""), d.bg)}<meta name="description" content="${esc(desc)}"><meta property="og:type" content="profile"><meta property="og:title" content="${esc(d.name)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(site + r.slug)}"><meta property="og:image" content="${esc(site)}og/${r.slug}.jpg?${r.updated}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="/a/card.css"></head><body style="background:${d.bg}" data-page="${qr ? "qr" : "card"}" data-on="${r.updated}"><svg width="0" height="0" style="position:absolute" aria-hidden="true">${DEFS}</svg><div id="phone"><div class="scr" id="card" hidden></div><div class="scr" id="qr" hidden></div></div><div id="msg" role="status"></div><noscript><h1>${esc(d.name)}</h1><p>${esc(d.title)}</p>${plain}</noscript><script type="application/json" id="data">${data}</script><script src="/a/card.js"></script></body></html>`, 200, { "cache-control": "no-cache" });
+  return html(`${head(d.name + (d.title ? " · " + d.title : ""), d.bg)}<meta name="description" content="${esc(desc)}"><meta property="og:type" content="profile"><meta property="og:title" content="${esc(d.name)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(site + r.slug)}"><meta property="og:image" content="${esc(site)}og/${r.slug}.jpg?${r.updated}"><meta property="og:image:width" content="1000"><meta property="og:image:height" content="525"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="/a/card.css"></head><body style="background:${d.bg}" data-page="${qr ? "qr" : "card"}" data-on="${r.updated}"><svg width="0" height="0" style="position:absolute" aria-hidden="true">${DEFS}</svg><div id="phone"><div class="scr" id="card" hidden></div><div class="scr" id="qr" hidden></div></div><div id="msg" role="status"></div><noscript><h1>${esc(d.name)}</h1><p>${esc(d.title)}</p>${plain}</noscript><script type="application/json" id="data">${data}</script><script src="/a/card.js"></script></body></html>`, 200, { "cache-control": "no-cache" });
 }
 function vcard(r, site) {
   const d = r.card, v = s => String(s).replace(/([\\;,])/g, "\\$1").replace(/\r?\n/g, " "), w = d.name.split(" "), last = w.length > 1 ? w.pop() : "";

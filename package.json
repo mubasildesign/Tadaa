@@ -5,8 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "dev": "npm run build && wrangler dev",
-    "deploy": "npm run build && wrangler deploy"
+    "dev": "npm run build && wrangler pages dev public --d1 DB --compatibility-date 2026-12-01"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

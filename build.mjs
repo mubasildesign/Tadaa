@@ -17,6 +17,8 @@ if (demo) {
 } else {
   W("public/index.html", `${head.replace("<title>Tadaa<", "<title>Tadaa: all your links on one card<")}<meta name="description" content="Put all your links on one beautiful card. Share it with a link or a QR code.">\n<meta name="theme-color" content="#f0f2f4">\n<meta property="og:title" content="Tadaa">\n<meta property="og:description" content="All your links. One tadaa.">\n<meta property="og:image" content="/a/share.png?v=3">\n<link rel="icon" href="/favicon.ico?v=3" sizes="32x32">\n<link rel="icon" href="/a/icon.svg?v=3" type="image/svg+xml">\n<link rel="apple-touch-icon" href="/a/icon.png?v=3">\n<link rel="stylesheet" href="/a/app.css">\n</head>\n${s("body.html")}\n<script src="/a/app.js"></script>\n</body>\n</html>\n`);
   for (const [k, t] of [["privacy", "Privacy"], ["terms", "Terms"]]) W(`public/${k}.html`, `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${t} · Tadaa</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/a/icon.svg?v=3" type="image/svg+xml"><link rel="stylesheet" href="/a/plain.css"></head><body><main><p><a href="/">Tadaa</a></p>\n${s(k + ".html")}\n<p class="up"><a href="/privacy">Privacy</a> &nbsp; <a href="/terms">Terms</a></p></main></body></html>\n`);
+  W("public/_worker.js", R("src/worker.js", "utf8"));
+  W("public/_routes.json", JSON.stringify({ version: 1, include: ["/*"], exclude: ["/", "/a/*", "/favicon.ico", "/privacy", "/terms"] }));
   W("public/a/app.css", s("fonts.css") + "\n" + css);
   W("public/a/app.js", app);
   W("public/a/card.css", s("fonts.css") + "\n" + [s("base.css"), s("page.css"), s("card.css"), s("reveal.css")].join("\n"));
