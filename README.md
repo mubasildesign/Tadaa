@@ -112,6 +112,6 @@ QR codes use [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generato
 
 ## License
 
-The code is open source under the MIT license (see `LICENSE`). A few parts have their own terms: the fonts (SIL Open Font License), qrcode-generator (MIT, Kazuhiko Arase) and the piano sound (CC BY 3.0, credited in the terms page).
+The code is open source under the MIT license (see `LICENSE`). The license covers the code, not the Tadaa name and logo or the cards people make. A few parts have their own terms: the fonts (SIL Open Font License), qrcode-generator (MIT, Kazuhiko Arase) and the piano sound (CC BY 3.0, credited in the terms page).
 
 The two Firebase values in `src/worker.js` are safe to be public. `ADMIN_PATH` and `ADMIN_PASSWORD` are not, so they live only in Cloudflare, never in this repository.

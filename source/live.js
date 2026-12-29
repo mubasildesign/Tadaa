@@ -91,6 +91,6 @@ const publishLive = async () => { if (!CFG.auth) return say("Accounts aren't set
   catch (e) { if (e.status === 404) { CARDS = CARDS.filter(c => c.id !== key); key = "new"; pub = null; } pubUI(); if (e.status === 401) return openAuth("Log in to publish", false, publishLive); if (e.status === 409) { $("e-user").textContent = e.message; $("f-user").focus(); } say(e.message); } };
 $("shr").onclick = async () => { const url = BASE + pub.slug, text = "Here's my Tadaa"; if (navigator.share) { try { await navigator.share({title:S.name, text, url}); } catch {} } else { await navigator.clipboard.writeText(url).catch(() => {}); say("Link copied"); } };
 /* first visit: site address, then the saved login if there is one */
-const wake = async () => { if (!LIVE) return demoWake(); const host = b => { BASE = b.replace(/\/*$/,"/"); SHOW = BASE.replace(/^https?:\/\//,""); $$(".host").forEach(e => e.textContent = SHOW); }; host(location.origin); $("jn").textContent = "Free. No login until you publish.";
+const wake = async () => { if (!LIVE) return demoWake(); const host = b => { BASE = b.replace(/\/*$/,"/"); SHOW = BASE.replace(/^https?:\/\//,""); $$(".host").forEach(e => e.textContent = SHOW); }; host(location.origin);
   try { CFG = await (await fetch("/api/config")).json(); if (CFG.site) host(CFG.site); } catch {} const q = slug(new URLSearchParams(location.search).get("u") || ""); if (q && !started) $("claim").value = q;
   sync(); if (uid && CFG.auth) { try { await loadAuth(); if (A.user()) await arrived(true); else wipe(); } catch { pubUI(); } } };
